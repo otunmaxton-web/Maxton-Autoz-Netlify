@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronRight, Info, Mail, MessageCircle, Phone, Scale } from "lucide-react";
-import { PhotosComingSoonBadge, StatusBadge } from "@/components/Badges";
+import { StatusBadge } from "@/components/Badges";
 import JsonLd from "@/components/JsonLd";
 import PaymentEstimator from "@/components/PaymentEstimator";
 import ShareButtons from "@/components/ShareButtons";
-import VehicleCard, { vehicleImageAlt } from "@/components/VehicleCard";
+import VehicleCard from "@/components/VehicleCard";
 import VehicleGallery from "@/components/VehicleGallery";
+import VehiclePhoto from "@/components/VehiclePhoto";
 import { business, contactLinks } from "@/lib/business";
 import { compareHref } from "@/lib/compare";
 import { vehicleEmailHref, vehicleUrl, vehicleWhatsappHref } from "@/lib/enquiry";
@@ -21,6 +22,7 @@ import {
   kilometresLabel,
   priceLabel,
   vehicleDescription,
+  vehicleName,
   vehicleTitle,
 } from "@/lib/vehicle-format";
 
@@ -128,9 +130,19 @@ export default function VehiclePage({ params }: Props) {
     };
   }
 
+  const breadcrumbData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: business.url },
+      { "@type": "ListItem", position: 2, name: "Inventory", item: `${business.url}/inventory` },
+      { "@type": "ListItem", position: 3, name: title, item: vehicleUrl(vehicle) },
+    ],
+  };
+
   return (
     <>
-      <div className="border-b border-line bg-surface">
+      <div className="border-b border-line">
         <nav aria-label="Breadcrumb" className="container-page py-4">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
             <li>
@@ -156,94 +168,104 @@ export default function VehiclePage({ params }: Props) {
         </nav>
       </div>
 
-      <div className="container-page py-8 md:py-12" data-testid="vehicle-page" data-vehicle-id={vehicle.id}>
-        <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
-          <VehicleGallery images={images} alt={vehicleImageAlt(vehicle)}>
-            <div className="absolute left-4 top-4">
-              <StatusBadge status={vehicle.status} />
-            </div>
-            {vehicle.photosComingSoon && (
-              <div className="absolute bottom-4 left-4">
-                <PhotosComingSoonBadge />
-              </div>
-            )}
-          </VehicleGallery>
-
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <StatusBadge status={vehicle.status} />
-            <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-4xl" data-testid="vehicle-title">
-              {title}
-            </h1>
-            <p className="mt-2 text-base text-muted" data-testid="vehicle-summary">
-              {kilometresLabel(vehicle)} · {vehicle.bodyType}
-              {vehicle.drivetrain !== "To be confirmed" && ` · ${vehicle.drivetrain}`}
-            </p>
-
-            <div className="mt-6 border-y border-line py-5" data-testid="vehicle-price">
-              {vehicle.price !== null ? (
-                <>
-                  <p className="text-sm text-muted">Asking price</p>
-                  <p className="font-display text-4xl font-extrabold tracking-tight text-ink">
-                    {formatCad(vehicle.price)} <span className="text-base font-semibold text-muted">CAD</span>
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="font-display text-2xl font-extrabold tracking-tight text-ink">{priceLabel(vehicle)}</p>
-                  <p className="mt-1 text-sm text-muted">Contact us and we will let you know once the price is set.</p>
-                </>
-              )}
-            </div>
-
-            {!available && (
+      <div className="container-page pt-8 md:pt-12" data-testid="vehicle-page" data-vehicle-id={vehicle.id}>
+        <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div className="lg:col-start-1 lg:row-start-1">
+            {vehicle.photosComingSoon ? (
               <div
-                className="mt-5 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4"
-                role="note"
-                data-testid="coming-soon-note"
+                className="relative aspect-[4/3] overflow-hidden rounded-card border border-line"
+                data-testid="vehicle-gallery"
               >
-                <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-700" />
-                <p className="text-sm leading-relaxed text-ink">
-                  This vehicle is coming soon and is not available for sale yet. You are welcome to ask us about
-                  expected availability.
-                </p>
+                <VehiclePhoto vehicle={vehicle} sizes="(min-width: 1024px) 760px, 100vw" />
               </div>
+            ) : (
+              <VehicleGallery images={images} alt={title} />
             )}
-
-            <div className="mt-6 grid gap-3">
-              <a href={contactLinks.phone} className="btn-primary" data-testid="vehicle-call">
-                <Phone size={16} aria-hidden="true" />
-                {available ? "Call About This Car" : "Call About Expected Availability"}
-              </a>
-              <a href={vehicleEmailHref(vehicle)} className="btn-secondary" data-testid="vehicle-email">
-                <Mail size={16} aria-hidden="true" />
-                {available ? "Email About This Car" : "Email About Expected Availability"}
-              </a>
-              <a
-                href={vehicleWhatsappHref(vehicle)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary"
-                data-testid="vehicle-whatsapp"
-              >
-                <MessageCircle size={16} aria-hidden="true" />
-                {available ? "Ask on WhatsApp" : "Ask on WhatsApp About Availability"}
-              </a>
-            </div>
-            <p className="mt-3 text-center text-sm text-muted">
-              {business.phone} · {business.email}
-            </p>
           </div>
-        </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
-          <div className="space-y-10">
+          {/* On wide screens this column stays in view while the details scroll past. */}
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <div className="lg:sticky lg:top-28">
+              <StatusBadge status={vehicle.status} />
+              <h1
+                className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-[-0.02em] text-ink md:text-4xl"
+                data-testid="vehicle-title"
+              >
+                {title}
+              </h1>
+              <p className="mt-2 text-base text-muted" data-testid="vehicle-summary">
+                {kilometresLabel(vehicle)} · {vehicle.bodyType}
+                {vehicle.drivetrain !== "To be confirmed" && ` · ${vehicle.drivetrain}`}
+              </p>
+
+              <div className="mt-6 border-y border-line py-5" data-testid="vehicle-price">
+                {vehicle.price !== null ? (
+                  <>
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Asking price</p>
+                    <p className="mt-1 font-display text-4xl font-extrabold tracking-[-0.02em] text-ink">
+                      {formatCad(vehicle.price)} <span className="text-base font-semibold text-muted">CAD</span>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-display text-2xl font-extrabold tracking-tight text-ink">
+                      {priceLabel(vehicle)}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      Contact us and we will let you know once the price is set.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {!available && (
+                <div
+                  className="mt-5 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4"
+                  role="note"
+                  data-testid="coming-soon-note"
+                >
+                  <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-700" />
+                  <p className="text-sm leading-relaxed text-ink">
+                    This vehicle is coming soon and is not available for sale yet. You are welcome to ask us about
+                    expected availability.
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-6 grid gap-3">
+                <a href={contactLinks.phone} className="btn-primary" data-testid="vehicle-call">
+                  <Phone size={16} aria-hidden="true" />
+                  {available ? "Call About This Car" : "Call About Expected Availability"}
+                </a>
+                <a href={vehicleEmailHref(vehicle)} className="btn-secondary" data-testid="vehicle-email">
+                  <Mail size={16} aria-hidden="true" />
+                  {available ? "Email About This Car" : "Email About Expected Availability"}
+                </a>
+                <a
+                  href={vehicleWhatsappHref(vehicle)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary"
+                  data-testid="vehicle-whatsapp"
+                >
+                  <MessageCircle size={16} aria-hidden="true" />
+                  {available ? "Ask on WhatsApp" : "Ask on WhatsApp About Availability"}
+                </a>
+              </div>
+              <p className="mt-4 text-center text-sm text-muted">
+                {business.phone} · {business.email}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-12 pb-12 md:pb-16 lg:col-start-1 lg:row-start-2 lg:pt-4">
             <section aria-labelledby="details-title">
               <h2 id="details-title" className="font-display text-xl font-extrabold tracking-tight text-ink">
                 Vehicle details
               </h2>
-              <dl className="mt-4 grid overflow-hidden rounded-card border border-line sm:grid-cols-2" data-testid="vehicle-details">
+              <dl className="mt-2 grid gap-x-12 sm:grid-cols-2" data-testid="vehicle-details">
                 {details.map((item) => (
-                  <div key={item.label} className="flex justify-between gap-4 border-b border-line bg-white px-5 py-3.5 sm:[&:nth-last-child(-n+2)]:border-b-0 [&:last-child]:border-b-0 sm:odd:border-r">
+                  <div key={item.label} className="flex items-baseline justify-between gap-4 border-b border-line py-3.5">
                     <dt className="text-sm text-muted">{item.label}</dt>
                     <dd className="text-right text-sm font-semibold text-ink">{item.value}</dd>
                   </div>
@@ -255,8 +277,8 @@ export default function VehiclePage({ params }: Props) {
               <h2 id="condition-title" className="font-display text-xl font-extrabold tracking-tight text-ink">
                 Title status and condition
               </h2>
-              <div className="mt-4 flex gap-3 rounded-card border border-line bg-surface p-5" data-testid="vehicle-condition">
-                <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-brand-700" />
+              <div className="note mt-4 p-5" data-testid="vehicle-condition">
+                <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink" />
                 <p className="text-base leading-relaxed text-ink">{vehicle.conditionNote}</p>
               </div>
             </section>
@@ -274,23 +296,39 @@ export default function VehiclePage({ params }: Props) {
               </div>
             </section>
 
-            <ShareButtons url={vehicleUrl(vehicle)} title={`${title} at ${business.shortName}`} />
-          </div>
-
-          <div>
             <PaymentEstimator price={vehicle.price} />
+
+            <ShareButtons url={vehicleUrl(vehicle)} title={`${title} at ${business.shortName}`} />
+
+            <div className="flex flex-wrap gap-3 border-t border-line pt-8">
+              <Link href="/inventory" className="btn-secondary" data-testid="back-to-inventory">
+                <ArrowLeft size={16} aria-hidden="true" />
+                Back to Inventory
+              </Link>
+              <Link href={compareHref([vehicle.id])} className="btn-secondary" data-testid="vehicle-compare">
+                <Scale size={16} aria-hidden="true" />
+                Compare With Other Vehicles
+              </Link>
+            </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap gap-3">
-          <Link href="/inventory" className="btn-secondary" data-testid="back-to-inventory">
-            <ArrowLeft size={16} aria-hidden="true" />
-            Back to Inventory
-          </Link>
-          <Link href={compareHref([vehicle.id])} className="btn-secondary" data-testid="vehicle-compare">
-            <Scale size={16} aria-hidden="true" />
-            Compare With Other Vehicles
-          </Link>
+        {/* On phones, the price and a Call button stay at the bottom of the screen while reading the listing. */}
+        <div
+          className="sticky bottom-0 z-30 -mx-5 flex items-center justify-between gap-4 border-t border-line bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-6 sm:px-6 lg:hidden"
+          data-testid="vehicle-action-bar"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-xs text-muted">{vehicleName(vehicle)}</p>
+            <p className="font-display text-lg font-extrabold leading-tight tracking-tight text-ink">
+              {priceLabel(vehicle)}
+              {vehicle.price !== null && <span className="ml-1 text-xs font-semibold text-muted">CAD</span>}
+            </p>
+          </div>
+          <a href={contactLinks.phone} className="btn-primary shrink-0" data-testid="vehicle-action-call">
+            <Phone size={16} aria-hidden="true" />
+            Call Us
+          </a>
         </div>
       </div>
 
@@ -310,6 +348,7 @@ export default function VehiclePage({ params }: Props) {
       </section>
 
       <JsonLd data={structuredData} />
+      <JsonLd data={breadcrumbData} />
     </>
   );
 }

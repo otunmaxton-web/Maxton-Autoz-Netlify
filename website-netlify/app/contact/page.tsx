@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Clock } from "lucide-react";
 import ContactDetails from "@/components/ContactDetails";
 import EnquiryForm from "@/components/EnquiryForm";
 import PageHeader from "@/components/PageHeader";
@@ -28,14 +27,9 @@ export default function ContactPage() {
           <div className="space-y-8">
             <ContactDetails />
 
-            <div className="card flex gap-4 p-5" data-testid="opening-hours">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-                <Clock size={18} aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="font-display text-base font-bold text-ink">Opening hours</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{business.hours}</p>
-              </div>
+            <div className="border-t border-line pt-6" data-testid="opening-hours">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Opening hours</h2>
+              <p className="mt-1.5 text-base leading-relaxed text-ink">{business.hours}</p>
             </div>
           </div>
 

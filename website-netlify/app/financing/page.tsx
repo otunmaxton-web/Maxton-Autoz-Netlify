@@ -31,8 +31,8 @@ export default function FinancingPage() {
       <section className="section">
         <div className="container-page grid gap-12 lg:grid-cols-[1.5fr_1fr]">
           <div className="prose-block">
-            <blockquote className="card border-l-4 border-l-brand p-6 md:p-8" data-testid="financing-statement">
-              <p className="!mt-0 !text-lg !text-ink">
+            <blockquote className="border-l-2 border-brand pl-6 md:pl-8" data-testid="financing-statement">
+              <p className="!mt-0 font-display !text-xl font-semibold !leading-relaxed tracking-tight !text-ink md:!text-2xl md:!leading-relaxed">
                 We believe buying a vehicle should not put unnecessary pressure on your finances. We focus on
                 affordable vehicles and encourage customers to understand their budget before making a decision.
               </p>
@@ -69,8 +69,8 @@ export default function FinancingPage() {
           </div>
 
           <aside className="space-y-6">
-            <div className="flex gap-3 rounded-card border border-brand-100 bg-brand-50 p-6" role="note" data-testid="financing-disclaimer">
-              <Info size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-brand-700" />
+            <div className="note p-6" role="note" data-testid="financing-disclaimer">
+              <Info size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-ink" />
               <div>
                 <h2 className="font-display text-lg font-bold text-ink">Please note</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink">

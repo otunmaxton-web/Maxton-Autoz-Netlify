@@ -1,25 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CarFront,
-  Check,
-  Compass,
-  FileText,
-  HeartHandshake,
-  MessageCircle,
-  Phone,
-  Search,
-  Tag,
-} from "lucide-react";
-import { PhotosComingSoonBadge, StatusBadge } from "@/components/Badges";
+import { ArrowRight, Phone } from "lucide-react";
+import { StatusBadge } from "@/components/Badges";
 import ContactDetails from "@/components/ContactDetails";
 import EnquiryForm from "@/components/EnquiryForm";
 import FaqList from "@/components/FaqList";
 import HomeSearch from "@/components/HomeSearch";
 import Testimonials from "@/components/Testimonials";
-import VehicleCard, { vehicleImageAlt } from "@/components/VehicleCard";
+import VehicleCard from "@/components/VehicleCard";
+import VehiclePhoto from "@/components/VehiclePhoto";
 import { business, contactLinks } from "@/lib/business";
 import { faqs } from "@/lib/faqs";
 import { featuredVehicle, listedInventory } from "@/lib/listing";
@@ -31,22 +20,18 @@ export const metadata: Metadata = {
 
 const reasons = [
   {
-    icon: Tag,
     title: "Affordable Options",
     text: "Practical vehicles at accessible prices.",
   },
   {
-    icon: FileText,
     title: "Straightforward Information",
     text: "Honest vehicle descriptions and clear pricing.",
   },
   {
-    icon: HeartHandshake,
     title: "No Pressure",
     text: "We want customers to make comfortable decisions.",
   },
   {
-    icon: MessageCircle,
     title: "Personal Service",
     text: "Speak directly with us about the vehicle you are interested in.",
   },
@@ -54,22 +39,18 @@ const reasons = [
 
 const services = [
   {
-    icon: CarFront,
     title: "Used Vehicle Sales",
     text: "We sell affordable used vehicles, with prices shown clearly in Canadian dollars.",
   },
   {
-    icon: Search,
     title: "Vehicle Sourcing Assistance",
     text: "Looking for something we do not have listed? Tell us what you need and we will let you know if we can help.",
   },
   {
-    icon: Compass,
     title: "Help Finding Affordable Transportation",
     text: "Not sure where to start? We can talk through practical options that fit what you can comfortably spend.",
   },
   {
-    icon: MessageCircle,
     title: "Vehicle Enquiries and Information",
     text: "Ask us about any listed vehicle. We will share the information and history we have for it.",
   },
@@ -103,14 +84,14 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-surface" data-testid="hero">
-        <div className="container-page grid items-center gap-10 pb-24 pt-12 md:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pb-28 lg:pt-20">
+      <section className="bg-ink text-white" data-testid="hero">
+        <div className="container-page grid items-center gap-10 pb-24 pt-12 md:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pb-28 lg:pt-20">
           <div>
-            <p className="eyebrow">Used cars in Calgary, Alberta</p>
-            <h1 className="h1 mt-4">
+            <p className="eyebrow-light">Used cars in Calgary, Alberta</p>
+            <h1 className="h1 mt-5">
               Affordable Cars. <span className="text-brand">Straightforward Buying.</span>
             </h1>
-            <p className="lead mt-5 max-w-xl">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 md:text-lg">
               Find practical, affordable used vehicles in Calgary. We believe buying a car should be simple,
               transparent, and within reach.
             </p>
@@ -119,59 +100,52 @@ export default function HomePage() {
                 Browse Inventory
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <a href={contactLinks.phone} className="btn-secondary" data-testid="hero-call">
+              <a href={contactLinks.phone} className="btn-outline-light" data-testid="hero-call">
                 <Phone size={16} aria-hidden="true" />
                 Call Us
               </a>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-sm text-white/60">
               {["Prices in Canadian dollars", "Speak with us directly", "No-pressure enquiries"].map((item) => (
-                <li key={item} className="inline-flex items-center gap-2">
-                  <Check size={16} aria-hidden="true" className="text-brand" />
-                  {item}
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
 
-          <article className="card relative overflow-hidden shadow-lift" data-testid="featured-vehicle">
-            <div className="relative aspect-[4/3] bg-surface">
-              <Image
-                src={featured.image}
-                alt={vehicleImageAlt(featured)}
-                fill
-                priority
-                sizes="(min-width: 1024px) 640px, 100vw"
-                className="object-cover"
-              />
+          <article
+            className="relative overflow-hidden rounded-card bg-ink-800 ring-1 ring-white/10"
+            data-testid="featured-vehicle"
+          >
+            <div className="relative aspect-[4/3]">
+              <VehiclePhoto vehicle={featured} priority onDark sizes="(min-width: 1024px) 640px, 100vw" />
               <div className="absolute left-4 top-4">
                 <StatusBadge status={featured.status} />
               </div>
-              {featured.photosComingSoon && (
-                <div className="absolute bottom-4 left-4">
-                  <PhotosComingSoonBadge />
-                </div>
-              )}
             </div>
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 p-5 sm:p-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">Featured vehicle</p>
-                <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink" data-testid="featured-title">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50">Featured vehicle</p>
+                <h2
+                  className="mt-1.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl"
+                  data-testid="featured-title"
+                >
                   {vehicleTitle(featured)}
                 </h2>
-                <p className="mt-1 text-sm text-muted" data-testid="featured-km">
+                <p className="mt-1 text-sm text-white/60" data-testid="featured-km">
                   {kilometresLabel(featured)}
                 </p>
               </div>
-              <div className="flex items-end gap-5">
+              <div className="flex items-center gap-5">
                 <div data-testid="featured-price">
-                  <p className="font-display text-3xl font-extrabold tracking-tight text-ink">{priceLabel(featured)}</p>
-                  {featured.price !== null && <p className="text-xs text-muted">CAD</p>}
+                  <p className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    {priceLabel(featured)}
+                  </p>
+                  {featured.price !== null && <p className="text-xs text-white/50">CAD</p>}
                 </div>
                 <Link
                   href={`/inventory/${featured.id}`}
                   aria-label={`View details: ${vehicleTitle(featured)}`}
-                  className="btn-dark after:absolute after:inset-0 after:content-['']"
+                  className="btn-light after:absolute after:inset-0 after:content-['']"
                   data-testid="featured-link"
                 >
                   View Details
@@ -218,21 +192,18 @@ export default function HomePage() {
 
       {/* Why buy from Maxton */}
       <section className="section bg-surface" aria-labelledby="why-title" data-testid="why-maxton">
-        <div className="container-page">
-          <div className="max-w-2xl">
+        <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.8fr] lg:gap-16">
+          <div>
             <p className="eyebrow">Why us</p>
             <h2 id="why-title" className="h2 mt-3">
               Why Buy From Maxton?
             </h2>
           </div>
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {reasons.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="card p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <h3 className="h3 mt-5">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+          <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {reasons.map(({ title, text }) => (
+              <li key={title} className="border-t border-ink/15 pt-5">
+                <h3 className="h3">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted md:text-base">{text}</p>
               </li>
             ))}
           </ul>
@@ -254,16 +225,14 @@ export default function HomePage() {
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2">
-            {services.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="card flex gap-5 p-6">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="h3">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
-                </div>
+          <ul className="mt-10 border-t border-line">
+            {services.map(({ title, text }) => (
+              <li
+                key={title}
+                className="grid gap-2 border-b border-line py-6 md:grid-cols-[1fr_1.6fr] md:items-baseline md:gap-12"
+              >
+                <h3 className="h3">{title}</h3>
+                <p className="text-sm leading-relaxed text-muted md:text-base">{text}</p>
               </li>
             ))}
           </ul>
@@ -271,29 +240,28 @@ export default function HomePage() {
       </section>
 
       {/* How buying works */}
-      <section className="section bg-surface" aria-labelledby="buying-title" data-testid="how-buying-works">
+      <section className="section bg-ink text-white" aria-labelledby="buying-title" data-testid="how-buying-works">
         <div className="container-page">
           <div className="max-w-2xl">
-            <p className="eyebrow">The process</p>
+            <p className="eyebrow-light">The process</p>
             <h2 id="buying-title" className="h2 mt-3">
               How Buying Works
             </h2>
-            <p className="lead mt-3">Four simple steps, and you deal with us directly at every one.</p>
+            <p className="mt-3 text-base leading-relaxed text-white/70 md:text-lg">
+              Four simple steps, and you deal with us directly at every one.
+            </p>
           </div>
-          <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
-              <li key={step.title} className="card p-6">
-                <span
-                  aria-hidden="true"
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-ink font-display text-base font-extrabold text-white"
-                >
-                  {index + 1}
+              <li key={step.title} className="border-t border-white/15 pt-6">
+                <span aria-hidden="true" className="font-display text-sm font-bold tracking-[0.16em] text-brand">
+                  0{index + 1}
                 </span>
-                <h3 className="h3 mt-5">
+                <h3 className="h3 mt-4">
                   <span className="sr-only">Step {index + 1}: </span>
                   {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">{step.text}</p>
               </li>
             ))}
           </ol>

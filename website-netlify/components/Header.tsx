@@ -30,19 +30,22 @@ export default function Header() {
 
   return (
     <>
-      <div className="hidden bg-ink text-white md:block">
+      <div className="hidden border-b border-white/10 bg-ink text-white md:block">
         <div className="container-page flex h-10 items-center justify-between gap-6 text-xs">
           <a
             href={contactLinks.maps}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-white/80 hover:text-white"
+            className="inline-flex items-center gap-2 text-white/70 transition-colors duration-200 hover:text-white"
           >
             <MapPin size={14} aria-hidden="true" />
             {fullAddress}
           </a>
           <div className="flex items-center gap-6">
-            <a href={contactLinks.email} className="inline-flex items-center gap-2 text-white/80 hover:text-white">
+            <a
+              href={contactLinks.email}
+              className="inline-flex items-center gap-2 text-white/70 transition-colors duration-200 hover:text-white"
+            >
               <Mail size={14} aria-hidden="true" />
               {business.email}
             </a>
@@ -50,7 +53,7 @@ export default function Header() {
               href={contactLinks.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-white/80 hover:text-white"
+              className="inline-flex items-center gap-2 text-white/70 transition-colors duration-200 hover:text-white"
             >
               <Instagram size={14} aria-hidden="true" />
               {business.instagramHandle}
@@ -59,10 +62,10 @@ export default function Header() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-line bg-white" data-testid="site-header">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-ink text-white" data-testid="site-header">
         <div className="container-page flex h-[72px] items-center justify-between gap-4">
           <Link href="/" aria-label={`${business.name} — home`} className="shrink-0" data-testid="header-logo">
-            <Logo />
+            <Logo onDark />
           </Link>
 
           <nav aria-label="Main" className="hidden lg:block">
@@ -74,8 +77,8 @@ export default function Header() {
                     <Link
                       href={link.href}
                       aria-current={active ? "page" : undefined}
-                      className={`inline-flex min-h-[44px] items-center rounded-full px-3 text-sm font-medium transition-colors ${
-                        active ? "bg-brand-50 text-brand-700" : "text-ink hover:bg-surface"
+                      className={`relative inline-flex min-h-[44px] items-center px-3 text-sm font-medium transition-colors duration-200 after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:transition-colors after:duration-200 ${
+                        active ? "text-white after:bg-brand" : "text-white/70 after:bg-transparent hover:text-white"
                       }`}
                     >
                       {link.label}
@@ -94,14 +97,14 @@ export default function Header() {
             <a
               href={contactLinks.phone}
               aria-label={`Call ${business.phone}`}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700 sm:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white transition-colors duration-200 hover:bg-brand-700 sm:hidden"
               data-testid="header-call-mobile"
             >
               <Phone size={18} aria-hidden="true" />
             </a>
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink hover:bg-surface lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-colors duration-200 hover:bg-white/10 lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -117,7 +120,7 @@ export default function Header() {
           id="mobile-nav"
           aria-label="Mobile"
           hidden={!open}
-          className="border-t border-line bg-white lg:hidden"
+          className="border-t border-white/10 bg-ink lg:hidden"
           data-testid="mobile-nav"
         >
           <div className="container-page py-3">
@@ -130,8 +133,8 @@ export default function Header() {
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setOpen(false)}
-                      className={`flex min-h-[48px] items-center rounded-lg px-3 text-base font-medium ${
-                        active ? "bg-brand-50 text-brand-700" : "text-ink hover:bg-surface"
+                      className={`flex min-h-[48px] items-center rounded-lg px-3 text-base font-medium transition-colors duration-200 ${
+                        active ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/5 hover:text-white"
                       }`}
                     >
                       {link.label}
@@ -140,12 +143,12 @@ export default function Header() {
                 );
               })}
             </ul>
-            <div className="mt-3 grid gap-2 border-t border-line pt-4 pb-2 sm:grid-cols-2">
+            <div className="mt-3 grid gap-2 border-t border-white/10 pt-4 pb-2 sm:grid-cols-2">
               <a href={contactLinks.phone} className="btn-primary">
                 <Phone size={16} aria-hidden="true" />
                 Call {business.phone}
               </a>
-              <a href={contactLinks.email} className="btn-secondary">
+              <a href={contactLinks.email} className="btn-outline-light">
                 <Mail size={16} aria-hidden="true" />
                 Email us
               </a>

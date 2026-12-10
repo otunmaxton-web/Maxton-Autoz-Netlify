@@ -1,7 +1,7 @@
 import { Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { business, contactLinks } from "@/lib/business";
 
-const iconWrap = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700";
+const iconWrap = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-ink";
 const row = "flex items-start gap-4";
 const labelClass = "text-xs font-semibold uppercase tracking-wider text-muted";
 const valueClass = "mt-0.5 block text-base font-semibold text-ink hover:text-brand-700";

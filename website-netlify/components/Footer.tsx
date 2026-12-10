@@ -21,26 +21,26 @@ const companyLinks = [
   { href: "/privacy-policy", label: "Privacy Policy" },
 ];
 
-const linkClass = "text-sm text-white/75 hover:text-white";
+const linkClass = "text-sm text-white/70 transition-colors duration-200 hover:text-white";
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-ink text-white" data-testid="site-footer">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+    <footer className="border-t border-white/10 bg-ink text-white" data-testid="site-footer">
+      <div className="container-page grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div>
           <Link href="/" aria-label={`${business.name} — home`} className="inline-block">
             <Logo onDark />
           </Link>
-          <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/75">
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/70">
             We sell affordable used vehicles in Calgary, Alberta, and aim to make buying one straightforward,
             honest and accessible.
           </p>
         </div>
 
         <nav aria-label="Inventory">
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">Inventory</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">Inventory</h2>
           <ul className="mt-4 space-y-3">
             {inventoryLinks.map((link) => (
               <li key={link.href}>
@@ -53,7 +53,7 @@ export default function Footer() {
         </nav>
 
         <nav aria-label="Company">
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">Company</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">Company</h2>
           <ul className="mt-4 space-y-3">
             {companyLinks.map((link) => (
               <li key={link.href}>
@@ -66,7 +66,7 @@ export default function Footer() {
         </nav>
 
         <div>
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">Contact</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">Contact</h2>
           <ul className="mt-4 space-y-3">
             <li>
               <a href={contactLinks.phone} className={`inline-flex items-center gap-2.5 ${linkClass}`}>

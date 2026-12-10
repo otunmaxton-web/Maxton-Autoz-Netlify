@@ -362,7 +362,7 @@ export default function InventoryBrowser({ vehicles }: { vehicles: ListedVehicle
         </aside>
 
         <div>
-          <p className="text-sm text-muted" role="status" aria-live="polite" data-testid="results-count">
+          <p className="text-sm font-semibold text-ink" role="status" aria-live="polite" data-testid="results-count">
             Showing {results.length} of {vehicles.length} vehicles
           </p>
           <p className="mt-1 text-sm text-muted" data-testid="compare-hint">
@@ -409,19 +409,19 @@ export default function InventoryBrowser({ vehicles }: { vehicles: ListedVehicle
           {/* Stays at the bottom of the screen while vehicles are ticked for comparison. */}
           {compared.length > 0 && (
             <div className="sticky bottom-4 z-20 mt-8" data-testid="compare-tray">
-              <div className="card flex flex-col gap-3 p-4 shadow-lift sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-ink" role="status" aria-live="polite" data-testid="compare-status">
+              <div className="flex flex-col gap-3 rounded-card bg-ink p-4 text-white shadow-lift sm:flex-row sm:items-center sm:justify-between sm:pl-5">
+                <p className="text-sm" role="status" aria-live="polite" data-testid="compare-status">
                   <span className="font-semibold">
                     {compared.length} of {MAX_COMPARE} chosen to compare:
                   </span>{" "}
-                  <span className="text-muted">{compared.map(vehicleName).join(", ")}.</span>
+                  <span className="text-white/70">{compared.map(vehicleName).join(", ")}.</span>
                   {compared.length === 1 && " Tick one or two more."}
                 </p>
                 <div className="flex shrink-0 gap-2">
                   <button
                     type="button"
                     onClick={() => setCompareIds([])}
-                    className="btn-secondary px-4"
+                    className="btn-outline-light px-4"
                     data-testid="compare-clear"
                   >
                     Clear

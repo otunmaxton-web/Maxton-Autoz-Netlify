@@ -57,10 +57,10 @@ elantra-2017.jpg  edge-2015.jpg     rdx-2016.jpg    b250-2013.jpg
 To replace a photo, overwrite the file with a new JPEG of the same name. No code
 change is needed. Landscape photos in a 4:3 shape work best.
 
-The eight starter images are placeholders. While a vehicle still has its
-placeholder, the site shows a "Photos Coming Soon" label on it. The label goes
-away by itself on the next deploy after the file has been replaced with a real
-photo.
+The eight starter images are placeholders and are never shown to visitors.
+While a vehicle still has its placeholder, the site shows a plain "Photos coming
+soon" panel in place of a picture. The real photo appears by itself on the next
+deploy after the file has been replaced.
 
 To show more than one photo of a vehicle, save the extra files in the same folder
 (for example `rdx-2016-2.jpg`) and add their paths to that vehicle's `gallery`

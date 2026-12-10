@@ -158,12 +158,8 @@ export default function PaymentEstimator({ price }: { price: number | null }) {
         )}
       </div>
 
-      <div
-        className="mt-5 flex gap-3 rounded-lg border border-brand-100 bg-brand-50 p-4"
-        role="note"
-        data-testid="estimator-disclaimer"
-      >
-        <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-brand-700" />
+      <div className="note mt-5" role="note" data-testid="estimator-disclaimer">
+        <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink" />
         <p className="text-sm font-medium leading-relaxed text-ink">
           This calculator is for illustration only. Maxton Autoz does not provide financing approval or guarantee
           loan availability. Actual financing terms depend on the lender and buyer.

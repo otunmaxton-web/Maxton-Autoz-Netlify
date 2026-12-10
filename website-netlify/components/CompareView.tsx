@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, X } from "lucide-react";
 import { StatusBadge } from "./Badges";
-import { vehicleImageAlt } from "./VehicleCard";
+import VehiclePhoto from "./VehiclePhoto";
 import { MAX_COMPARE, cleanCompareIds, compareHref } from "@/lib/compare";
 import type { ListedVehicle } from "@/lib/inventory";
 import {
@@ -114,14 +113,8 @@ export default function CompareView({ vehicles }: { vehicles: ListedVehicle[] })
                     data-testid="compare-column"
                     data-vehicle-id={vehicle.id}
                   >
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface">
-                      <Image
-                        src={vehicle.image}
-                        alt={vehicleImageAlt(vehicle)}
-                        fill
-                        sizes="(min-width: 768px) 420px, 45vw"
-                        className="object-cover"
-                      />
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-line">
+                      <VehiclePhoto vehicle={vehicle} compact sizes="(min-width: 768px) 420px, 45vw" />
                     </div>
                     <div className="mt-3">
                       <StatusBadge status={vehicle.status} />
@@ -133,7 +126,6 @@ export default function CompareView({ vehicles }: { vehicles: ListedVehicle[] })
                     >
                       {vehicleTitle(vehicle)}
                     </Link>
-                    {vehicle.photosComingSoon && <p className="mt-1 text-xs font-normal text-muted">Photos coming soon</p>}
                     <button
                       type="button"
                       onClick={() => setIds(ids.filter((id) => id !== vehicle.id))}

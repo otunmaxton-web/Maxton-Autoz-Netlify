@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CarFront, Compass, Mail, MessageCircle, Phone, Search } from "lucide-react";
+import { ArrowRight, Mail, Phone } from "lucide-react";
 import CtaBand from "@/components/CtaBand";
 import PageHeader from "@/components/PageHeader";
 import { contactLinks } from "@/lib/business";
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 
 const services = [
   {
-    icon: CarFront,
     title: "Affordable Used Vehicle Sales",
     paragraphs: [
       "We sell used vehicles at prices that are meant to be within reach. Every listing shows the year, make, model, kilometres, price in Canadian dollars and whether the vehicle is available now or coming soon.",
@@ -23,7 +22,6 @@ const services = [
     cta: { href: "/inventory", label: "Browse Inventory" },
   },
   {
-    icon: Search,
     title: "Vehicle Sourcing Assistance",
     paragraphs: [
       "If you do not see what you need in our inventory, tell us what you are looking for and what you can comfortably spend.",
@@ -32,7 +30,6 @@ const services = [
     cta: { href: "/contact", label: "Tell Us What You Need" },
   },
   {
-    icon: Compass,
     title: "Help Finding Practical Transportation",
     paragraphs: [
       "Not everyone knows where to start, especially when buying a first car in Canada or working with a tight budget.",
@@ -41,7 +38,6 @@ const services = [
     cta: { href: "/contact", label: "Talk to Us" },
   },
   {
-    icon: MessageCircle,
     title: "Direct Vehicle Enquiries",
     paragraphs: [
       "You speak with us directly. Ask about a vehicle's kilometres, title status, history and the documentation we have for it.",
@@ -62,13 +58,13 @@ export default function ServicesPage() {
 
       <section className="section">
         <div className="container-page">
-          <ul className="grid gap-6 lg:grid-cols-2" data-testid="services-list">
-            {services.map(({ icon: Icon, title, paragraphs, cta }) => (
-              <li key={title} className="card flex flex-col p-6 md:p-8">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-                  <Icon size={22} aria-hidden="true" />
+          <ul className="grid gap-x-16 lg:grid-cols-2" data-testid="services-list">
+            {services.map(({ title, paragraphs, cta }, index) => (
+              <li key={title} className="flex flex-col border-t border-line py-8 md:py-10">
+                <span aria-hidden="true" className="marker">
+                  0{index + 1}
                 </span>
-                <h2 className="mt-6 font-display text-2xl font-extrabold tracking-tight text-ink">{title}</h2>
+                <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-ink">{title}</h2>
                 <div className="mt-3 flex-1 space-y-3">
                   {paragraphs.map((paragraph) => (
                     <p key={paragraph} className="text-base leading-relaxed text-muted">
@@ -76,7 +72,7 @@ export default function ServicesPage() {
                     </p>
                   ))}
                 </div>
-                <Link href={cta.href} className="link mt-6 inline-flex min-h-[44px] items-center gap-2 self-start">
+                <Link href={cta.href} className="link mt-5 inline-flex min-h-[44px] items-center gap-2 self-start">
                   {cta.label}
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
@@ -84,7 +80,7 @@ export default function ServicesPage() {
             ))}
           </ul>
 
-          <div className="card mt-10 flex flex-col gap-6 bg-surface p-6 md:flex-row md:items-center md:justify-between md:p-8">
+          <div className="card mt-6 flex flex-col gap-6 bg-surface p-6 md:flex-row md:items-center md:justify-between md:p-10">
             <div className="max-w-xl">
               <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
                 What we do not offer

@@ -14,7 +14,13 @@ module.exports = {
           600: "#0068D6",
           700: "#0055B3",
         },
-        ink: "#0A0A0C",
+        // Deep charcoal. The 700/800 steps are slightly lifted shades for hover
+        // states and panels that sit on a charcoal section.
+        ink: {
+          DEFAULT: "#0A0A0C",
+          700: "#26262C",
+          800: "#16161A",
+        },
         surface: "#F8F9FA",
         muted: "#6B7280",
         line: "#E5E7EB",
@@ -27,8 +33,8 @@ module.exports = {
         card: "12px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(10, 10, 12, 0.04), 0 4px 16px -6px rgba(10, 10, 12, 0.08)",
-        lift: "0 2px 4px rgba(10, 10, 12, 0.04), 0 16px 32px -12px rgba(10, 10, 12, 0.16)",
+        card: "0 1px 2px rgba(10, 10, 12, 0.05)",
+        lift: "0 2px 6px rgba(10, 10, 12, 0.04), 0 20px 40px -24px rgba(10, 10, 12, 0.28)",
       },
     },
   },

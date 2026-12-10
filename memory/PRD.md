@@ -11,8 +11,18 @@ Public website for **Maxton Autoz and Services Inc.**, 459 Homestead Drive NE, C
 - Single source of truth for vehicles: `website-netlify/lib/inventory.ts`. Business details: `lib/business.ts`. FAQ: `lib/faqs.ts`. Testimonials (hidden until real ones are added): `lib/testimonials.ts`.
 - `lib/listing.ts` withholds any price with `priceConfirmed: false` (page shows "Price to be confirmed") and detects placeholder photos by a hidden tag in the JPEG.
 - Photos: `website-netlify/public/inventory/<id>.jpg`. Overwriting a file with a real photo removes the "Photos Coming Soon" label on the next build.
-- Owner-uploaded photos are NOT copied into the repo (platform rule). They are made public with `set_asset_visibility` and referenced by URL in `lib/inventory.ts` (`UPLOADS` constant); the host is allow-listed in `next.config.mjs` `images.remotePatterns`. The 2016 Acura RDX uses 3 such photos (IMG_3986 main, IMG_3987, IMG_3979). Uploads are portrait 1500x2000: cards and the hero crop to 4:3, the vehicle page gallery shows the whole photo over a blurred backdrop.
+- Owner-uploaded photos are NOT copied into the repo (platform rule). They are made public with `set_asset_visibility` and referenced by URL in `lib/inventory.ts` (`UPLOADS` constant); the host is allow-listed in `next.config.mjs` `images.remotePatterns`. The 2016 Acura RDX uses 3 such photos (IMG_3986 main, IMG_3987, IMG_3979). Uploads are portrait 1500x2000: cards and the hero crop to 4:3, the vehicle page gallery shows the whole photo (never cropped) on a charcoal frame.
 - Enquiries are `mailto:` links only. Contact options: phone, email, WhatsApp, Google Maps, Instagram.
+
+## Premium design upgrade (2026-12-10, owner replied "Keep Maxton Autoz" = keep brand name and logo)
+- Design system lives in `tailwind.config.js` + `app/globals.css`: charcoal `ink` #0A0A0C (700/800 lifted steps), blue `brand` #007AFF (600/700 for AA text contrast), `surface` #F8F9FA, `line` #E5E7EB, Manrope headings (`font-display`) + Inter body. Shared classes: `.btn-primary/.btn-secondary/.btn-dark/.btn-light/.btn-outline-light`, `.eyebrow`, `.eyebrow-light` (on charcoal), `.note` (disclosure box), `.marker` ("01"), `.h1/.h2/.h3/.page-title`.
+- No gradients, glass, blur or decorative icon circles anywhere. Icons only on buttons/contact rows and disclosure notes. Sections are typographic with hairline rules.
+- Charcoal sticky header (logo's black corners blend in), charcoal `PageHeader` on inner pages, charcoal footer. Home: charcoal hero with the featured vehicle's real photo, search card overlapping the hero, inventory cards, "Why" + "Services" as hairline lists, charcoal "How Buying Works" (01–04), FAQ preview, contact.
+- `components/VehiclePhoto.tsx`: the one place a vehicle's main photo is rendered (cards, hero, compare, vehicle page). While a vehicle has no real photo it shows a plain "Photos coming soon" panel with the make name; a stand-in picture is never shown as the vehicle. (`PhotosComingSoonBadge` and `vehicleImageAlt` were removed.)
+- `components/VehicleGallery.tsx`: charcoal frame, prev/next arrows, "1 / 3" counter, thumbnails, left/right arrow keys. Only used when the vehicle has real photos.
+- Vehicle page: gallery left; summary (status, title, price, CTAs) is a sticky right column on desktop; details as a hairline list; title/condition disclosure; description; payment estimator; share; phone-only sticky bottom bar with price + Call (`vehicle-action-bar`). Adds `BreadcrumbList` JSON-LD next to the `Car` JSON-LD.
+- Inventory compare tray is a charcoal bar. All earlier `data-testid`s were kept; new ones: `photos-coming-soon`, `gallery-prev`, `gallery-next`, `gallery-counter`, `gallery-thumb`, `vehicle-action-bar`, `vehicle-action-call`.
+- Verified: `tsc` clean, `yarn build` clean (22 static pages), testing agent iteration 27: ~96 checks at 1440px and 390px, all passed, no console errors. `public/logo.png` hash unchanged.
 
 ## Owner's rules (do not break)
 - Work on `main` only. Change only `website-netlify/`. Do not touch `frontend/`, `backend/`, the Nigeria branch or the root `netlify.toml`.
@@ -37,6 +47,7 @@ Public website for **Maxton Autoz and Services Inc.**, 459 Homestead Drive NE, C
 - Real photos for the seven Coming Soon vehicles and their confirmed title status are pending from the owner.
 - The RDX photos show hail dents and a cracked windshield; the listing text does not mention condition. Flagged to the owner; do not write condition claims without their wording.
 - `next build` prints a non-fatal "ESLint must be installed" notice (ESLint was never a dependency of this folder).
+- `git status` shows `frontend/yarn.lock` as modified (file dated 2026-06-29, adds a datetimepicker entry). It predates the dealership work and was not touched; leave it alone.
 
 ---
 

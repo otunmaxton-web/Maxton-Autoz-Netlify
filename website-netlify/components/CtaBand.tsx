@@ -11,22 +11,22 @@ export default function CtaBand({
   text?: string;
 }) {
   return (
-    <section className="bg-ink text-white" data-testid="cta-band">
+    <section className="border-t border-line bg-surface" data-testid="cta-band">
       <div className="container-page flex flex-col gap-8 py-14 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">{title}</h2>
-          <p className="mt-3 text-base leading-relaxed text-white/75">{text}</p>
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink md:text-3xl">{title}</h2>
+          <p className="mt-3 text-base leading-relaxed text-muted">{text}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <a href={contactLinks.phone} className="btn bg-white text-ink hover:bg-white/90">
+          <a href={contactLinks.phone} className="btn-primary">
             <Phone size={16} aria-hidden="true" />
             Call {business.phone}
           </a>
-          <a href={contactLinks.email} className="btn border border-white/30 text-white hover:bg-white/10">
+          <a href={contactLinks.email} className="btn-secondary">
             <Mail size={16} aria-hidden="true" />
             Email Us
           </a>
-          <Link href="/inventory" className="btn border border-white/30 text-white hover:bg-white/10">
+          <Link href="/inventory" className="btn-secondary">
             Browse Inventory
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
