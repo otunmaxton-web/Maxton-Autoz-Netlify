@@ -1,92 +1,139 @@
 import Link from "next/link";
-import { Instagram, Twitter, Facebook, Linkedin, MapPin, Mail, Phone } from "lucide-react";
+import { Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Logo from "./Logo";
+import { business, contactLinks } from "@/lib/business";
+
+const inventoryLinks = [
+  { href: "/inventory", label: "All vehicles" },
+  { href: "/inventory?status=available", label: "Available now" },
+  { href: "/inventory?status=coming-soon", label: "Coming soon" },
+  { href: "/inventory?body=SUV", label: "SUVs" },
+  { href: "/inventory?body=Sedan", label: "Sedans" },
+  { href: "/inventory?body=Hatchback", label: "Hatchbacks" },
+];
+
+const companyLinks = [
+  { href: "/services", label: "Services" },
+  { href: "/about", label: "About Us" },
+  { href: "/financing", label: "Financing" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy-policy", label: "Privacy Policy" },
+];
+
+const linkClass = "text-sm text-white/75 hover:text-white";
 
 export default function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="bg-navy text-white">
-      <div className="container-page py-16 md:py-20">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <Logo light size="lg" />
-            <p className="mt-5 max-w-sm text-sm text-white/70 leading-relaxed">
-              Premium roadside rescue & on-demand mechanics for Nigerian drivers. Track help in real time, around the clock.
-            </p>
-            <div className="mt-6 flex gap-2.5">
-              {[
-                { Icon: Instagram, label: "Instagram" },
-                { Icon: Twitter, label: "Twitter" },
-                { Icon: Facebook, label: "Facebook" },
-                { Icon: Linkedin, label: "LinkedIn" },
-              ].map(({ Icon, label }) => (
-                <a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:border-white hover:text-white"
-                >
-                  <Icon size={16} />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div className="md:col-span-2">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/50">Product</h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-white/80">
-              <li><Link href="/#services" className="hover:text-white">Services</Link></li>
-              <li><Link href="/#how" className="hover:text-white">How it works</Link></li>
-              <li><Link href="/#membership" className="hover:text-white">Membership</Link></li>
-              <li><Link href="/#download" className="hover:text-white">Get the app</Link></li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-2">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/50">Company</h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-white/80">
-              <li><Link href="/become-a-pro" className="hover:text-white">Become a Pro</Link></li>
-              <li><Link href="/#founder" className="hover:text-white">Founder</Link></li>
-              <li><Link href="/#coverage" className="hover:text-white">Coverage</Link></li>
-              <li><Link href="/contact" className="hover:text-white">Contact</Link></li>
-              <li><Link href="/faq" className="hover:text-white">FAQ</Link></li>
-              <li><Link href="/delete-account" className="hover:text-white">Delete account</Link></li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-4">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/50">Reach us</h4>
-            <ul className="mt-4 space-y-3 text-sm text-white/80">
-              <li className="flex items-start gap-3">
-                <MapPin size={16} className="mt-0.5 text-white/60 shrink-0" />
-                <span>Iyana Ipaja, Lagos · Nigeria</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Phone size={16} className="mt-0.5 text-white/60 shrink-0" />
-                <div className="flex flex-col gap-0.5">
-                  <a href="tel:+2348109964986" className="hover:text-white">+234 810 996 4986</a>
-                  <a href="tel:+2348161316710" className="hover:text-white">+234 816 131 6710</a>
-                </div>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail size={16} className="text-white/60 shrink-0" />
-                <a href="mailto:hello@maxtonautoz.com" className="hover:text-white">hello@maxtonautoz.com</a>
-              </li>
-            </ul>
-          </div>
+    <footer className="bg-ink text-white" data-testid="site-footer">
+      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+        <div>
+          <Link href="/" aria-label={`${business.name} — home`} className="inline-block">
+            <Logo onDark />
+          </Link>
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/75">
+            We sell affordable used vehicles in Calgary, Alberta, and aim to make buying one straightforward,
+            honest and accessible.
+          </p>
         </div>
 
-        <div className="mt-14 border-t border-white/10 pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <p className="text-xs text-white/50">© {new Date().getFullYear()} Maxton Autoz. All rights reserved.</p>
-          <div className="flex gap-5 text-xs text-white/60">
-            <Link href="/privacy-policy" className="hover:text-white">Privacy</Link>
-            <Link href="/privacy-policy#account-deletion" className="hover:text-white">Delete account</Link>
-            <Link href="#" className="hover:text-white">Terms</Link>
-            <Link href="#" className="hover:text-white">Cookies</Link>
-            <span className="flex items-center gap-1.5">
-              <span className="pulse-dot" />
-              <span className="ml-3">Dispatch live</span>
-            </span>
-          </div>
+        <nav aria-label="Inventory">
+          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">Inventory</h2>
+          <ul className="mt-4 space-y-3">
+            {inventoryLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={linkClass}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Company">
+          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">Company</h2>
+          <ul className="mt-4 space-y-3">
+            {companyLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={linkClass}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">Contact</h2>
+          <ul className="mt-4 space-y-3">
+            <li>
+              <a href={contactLinks.phone} className={`inline-flex items-center gap-2.5 ${linkClass}`}>
+                <Phone size={16} aria-hidden="true" />
+                {business.phone}
+              </a>
+            </li>
+            <li>
+              <a href={contactLinks.email} className={`inline-flex items-center gap-2.5 ${linkClass}`}>
+                <Mail size={16} aria-hidden="true" />
+                {business.email}
+              </a>
+            </li>
+            <li>
+              <a
+                href={contactLinks.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-2.5 ${linkClass}`}
+              >
+                <MessageCircle size={16} aria-hidden="true" />
+                WhatsApp
+              </a>
+            </li>
+            <li>
+              <a
+                href={contactLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-2.5 ${linkClass}`}
+              >
+                <Instagram size={16} aria-hidden="true" />
+                {business.instagramHandle}
+              </a>
+            </li>
+            <li>
+              <a
+                href={contactLinks.maps}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-start gap-2.5 ${linkClass}`}
+              >
+                <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                <address className="not-italic">
+                  {business.street}
+                  <br />
+                  {business.city}, {business.region} {business.postalCode}
+                  <br />
+                  {business.country}
+                </address>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="container-page flex flex-col gap-2 py-6 text-xs text-white/70 md:flex-row md:items-center md:justify-between">
+          <p>
+            © {year} {business.name} {business.city}, {business.region}, {business.country}.
+          </p>
+          <p>
+            All prices are in Canadian dollars (CAD).{" "}
+            <Link href="/privacy-policy" className="underline underline-offset-4 hover:text-white">
+              Privacy Policy
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

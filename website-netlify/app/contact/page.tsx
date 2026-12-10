@@ -1,18 +1,47 @@
-import ContactSection from "@/components/ContactSection";
+import type { Metadata } from "next";
+import { Clock } from "lucide-react";
+import ContactDetails from "@/components/ContactDetails";
+import EnquiryForm from "@/components/EnquiryForm";
+import PageHeader from "@/components/PageHeader";
+import { business } from "@/lib/business";
+import { listedInventory } from "@/lib/listing";
+import { vehicleOptions } from "@/lib/vehicle-format";
+
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description:
+    "Contact Maxton Autoz and Services Inc. at 459 Homestead Drive NE, Calgary, AB T3J 5W3. Call (825) 962-6710, email otunmaxton@gmail.com, or message us on WhatsApp or Instagram.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   return (
     <>
-      <section className="bg-navy text-white">
-        <div className="container-page py-16 md:py-24">
-          <span className="eyebrow-light">• Contact</span>
-          <h1 className="h1 mt-3 text-white max-w-2xl">Talk to the Maxton team.</h1>
-          <p className="mt-5 text-white/75 max-w-lg text-base md:text-lg">
-            For partnerships, fleet sales, press or general inquiries — we usually respond within 2 business hours.
-          </p>
+      <PageHeader
+        eyebrow="Contact"
+        title="Contact us"
+        lead="Call, email or message us about any vehicle. You will be speaking with us directly."
+      />
+
+      <section className="section">
+        <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
+          <div className="space-y-8">
+            <ContactDetails />
+
+            <div className="card flex gap-4 p-5" data-testid="opening-hours">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+                <Clock size={18} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold text-ink">Opening hours</h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{business.hours}</p>
+              </div>
+            </div>
+          </div>
+
+          <EnquiryForm vehicleOptions={vehicleOptions(listedInventory())} />
         </div>
       </section>
-      <ContactSection />
     </>
   );
 }

@@ -1,87 +1,114 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
+import { business, contactLinks, fullAddress } from "@/lib/business";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Maxton Autoz",
+  title: "Privacy Policy",
   description:
-    "How Maxton Autoz collects, uses, and protects your data — including how to request account deletion.",
+    "How Maxton Autoz and Services Inc. handles the contact information you choose to share when you enquire about a vehicle.",
   alternates: { canonical: "/privacy-policy" },
-  robots: { index: true, follow: true },
 };
 
 export default function PrivacyPolicyPage() {
-  const updated = "3 July 2026";
   return (
     <>
-      <section className="bg-navy text-white">
-        <div className="container-page py-16 md:py-24">
-          <span className="eyebrow-light">• Legal</span>
-          <h1 className="h1 mt-3 text-white max-w-2xl">Privacy Policy.</h1>
-          <p className="mt-5 text-white/75 max-w-2xl text-base md:text-lg">
-            Last updated: {updated}. This policy explains what we collect, why, how long we keep it, and how you can delete your data.
+      <PageHeader
+        eyebrow="Privacy"
+        title="Privacy Policy"
+        lead="Last updated: December 2026. This page explains, in plain language, what happens to the information you choose to share with us."
+      />
+
+      <section className="section">
+        <div className="container-page prose-block max-w-3xl">
+          <h2>Who we are</h2>
+          <p>
+            {business.name} is a used-car business located at {fullAddress}. This policy covers this website and
+            the enquiries you send us.
           </p>
-        </div>
-      </section>
 
-      <section className="section bg-ink-50">
-        <div className="container-page max-w-3xl prose prose-navy">
-          <div className="card p-6 md:p-8 space-y-6">
-            <div>
-              <h2 className="font-display text-2xl font-black text-navy">1. Data we collect</h2>
-              <p className="mt-3 text-sm md:text-base text-ink-700">
-                Name, email, phone number, saved vehicles (make/model/plate/VIN/photos), booking history, quote requests, mechanic profile (if you become a pro), and technical logs (IP address, user agent) for security.
-              </p>
-            </div>
+          <h2>Information you may choose to give us</h2>
+          <p>
+            You can browse this website without giving us any personal information. There are no accounts and no
+            sign-in. If you contact us, you may choose to share:
+          </p>
+          <ul>
+            <li>Your name.</li>
+            <li>Your email address.</li>
+            <li>Your phone number, if you would like us to call or message you.</li>
+            <li>The vehicle you are interested in and the contents of your message.</li>
+          </ul>
 
-            <div>
-              <h2 className="font-display text-2xl font-black text-navy">2. How we use it</h2>
-              <p className="mt-3 text-sm md:text-base text-ink-700">
-                To operate the Maxton Autoz service — create your account, dispatch mechanics, process bookings, contact you about your requests, and meet Nigerian tax / warranty / dispute-resolution obligations.
-              </p>
-            </div>
+          <h2>Why we use your contact information</h2>
+          <p>
+            We use the contact information you give us to reply to your enquiry, answer your questions, arrange a
+            vehicle viewing and, if you decide to buy a vehicle from us, to complete that purchase with you. We do
+            not sell your contact information.
+          </p>
 
-            <div>
-              <h2 className="font-display text-2xl font-black text-navy">3. Who we share with</h2>
-              <p className="mt-3 text-sm md:text-base text-ink-700">
-                Verified mechanics dispatched to your job (name + phone + address only), payment processors (Stripe, Paystack), and email delivery providers (SendGrid). We do not sell personal data.
-              </p>
-            </div>
+          <h2>How email enquiries are handled</h2>
+          <p>
+            The enquiry form on this website does not send your details to a server and this website does not
+            store them. When you submit the form, it opens your own email app with a message addressed to{" "}
+            {business.email}. Nothing is sent to us until you press send in your email app.
+          </p>
+          <p>
+            Once you send it, your message arrives in our email inbox like any other email. Messages you send us by
+            phone, WhatsApp or Instagram are handled through those services, which have their own privacy policies.
+          </p>
 
-            <div>
-              <h2 className="font-display text-2xl font-black text-navy">4. Retention</h2>
-              <p className="mt-3 text-sm md:text-base text-ink-700">
-                Account data is kept while your account is active. Financial records (paid bookings, quotes) are retained for 7 years to satisfy Nigerian tax and audit requirements — but personal identifiers are stripped when you delete your account.
-              </p>
-            </div>
+          <h2>No online payments</h2>
+          <p>
+            We do not take vehicle payments or deposits through this website. Purchases are discussed and completed
+            with us directly.
+          </p>
 
-            <div id="account-deletion">
-              <h2 className="font-display text-2xl font-black text-navy">5. Account deletion</h2>
-              <p className="mt-3 text-sm md:text-base text-ink-700">
-                You can request permanent deletion of your Maxton Autoz account at any time. There are three ways to do it:
-              </p>
-              <ul className="mt-4 space-y-2 text-sm md:text-base text-ink-700 list-disc pl-5">
-                <li>In the mobile app: <strong>Account → Delete my account</strong>. Immediate.</li>
-                <li>On this website: sign in and visit <Link href="/delete-account" className="underline text-navy font-semibold">maxtonautoz.com/delete-account</Link>. Immediate.</li>
-                <li>By filing a request on <Link href="/delete-account#request" className="underline text-navy font-semibold">the public request form</Link> (for users who can&apos;t log in). Reviewed within 72 hours.</li>
-              </ul>
-              <p className="mt-4 text-sm md:text-base text-ink-700">
-                <strong>What we delete:</strong> your profile, contact info, saved vehicles, mechanic profile, uploaded verification documents, authentication credentials, refresh tokens, and account preferences.
-              </p>
-              <p className="mt-2 text-sm md:text-base text-ink-700">
-                <strong>What we retain (anonymised):</strong> completed booking and quote rows lose your name, email and phone — they are replaced with <code className="rounded bg-ink-100 px-1.5 py-0.5 text-[13px]">deleted+&lt;id&gt;@maxton.local</code>. This anonymised data cannot be re-linked to you.
-              </p>
-              <p className="mt-2 text-sm md:text-base text-ink-700">
-                <strong>Timeframe:</strong> immediate for self-service, within 72 hours for filed requests.
-              </p>
-            </div>
+          <h2>No unnecessary financial information</h2>
+          <p>
+            We do not ask for banking details, credit card numbers or credit applications on this website. The
+            monthly payment estimator on our vehicle pages runs entirely in your browser. The numbers you type into
+            it are not collected, stored or sent to us. Please do not include sensitive financial information in an
+            enquiry.
+          </p>
 
-            <div>
-              <h2 className="font-display text-2xl font-black text-navy">6. Contact</h2>
-              <p className="mt-3 text-sm md:text-base text-ink-700">
-                Questions about this policy? Email <a href="mailto:hello@maxtonautoz.com" className="underline text-navy font-semibold">hello@maxtonautoz.com</a>. For deletion requests, use <a href="mailto:support@maxtonautoz.com" className="underline text-navy font-semibold">support@maxtonautoz.com</a> or the form on <Link href="/delete-account" className="underline text-navy font-semibold">/delete-account</Link>.
-              </p>
-            </div>
-          </div>
+          <h2>Website hosting and outside links</h2>
+          <p>
+            Like most websites, our hosting provider may keep standard technical logs, such as the address a page
+            request came from and the type of browser used. This website also links to outside services, including
+            Google Maps, WhatsApp, Instagram and Facebook. When you follow one of those links, that service's own
+            privacy policy applies.
+          </p>
+
+          <h2>How long we keep enquiries</h2>
+          <p>
+            We keep enquiry emails and messages for as long as we need them to help you and to keep ordinary
+            business records. You can ask us to delete the contact information you sent us.
+          </p>
+
+          <h2>Changes to this policy</h2>
+          <p>
+            If we change how we handle your information, we will update this page and the date at the top of it.
+          </p>
+
+          <h2>Privacy questions</h2>
+          <p>
+            If you have a question about your privacy, or you would like us to update or delete the contact
+            information you have sent us, please contact us:
+          </p>
+          <ul>
+            <li>
+              Email:{" "}
+              <a href={contactLinks.email} className="link">
+                {business.email}
+              </a>
+            </li>
+            <li>
+              Phone:{" "}
+              <a href={contactLinks.phone} className="link">
+                {business.phone}
+              </a>
+            </li>
+            <li>Mail: {business.name}, {fullAddress}</li>
+          </ul>
         </div>
       </section>
     </>

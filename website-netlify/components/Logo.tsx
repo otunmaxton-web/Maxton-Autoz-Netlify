@@ -1,31 +1,31 @@
 import Image from "next/image";
 import logo from "@/public/logo.png";
 
-export default function Logo({ light = false, size = "md" }: { light?: boolean; size?: "sm" | "md" | "lg" }) {
-  const dims = size === "sm" ? 36 : size === "lg" ? 64 : 44;
+/**
+ * The original Maxton Autoz logo (public/logo.png), shown exactly as supplied:
+ * full image, original proportions, no cropping or recolouring.
+ */
+export default function Logo({ size = 48, onDark = false }: { size?: number; onDark?: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <div
-        className="relative overflow-hidden rounded-[10px] ring-1 ring-black/5"
-        style={{ width: dims, height: dims }}
-      >
-        <Image
-          src={logo}
-          alt="Maxton Autoz logo"
-          fill
-          sizes={`${dims}px`}
-          className="object-cover"
-          priority
-        />
-      </div>
-      <div className="leading-none">
-        <div className={`font-display text-[15px] font-black tracking-tight ${light ? "text-white" : "text-navy"}`}>
-          MAXTON
-        </div>
-        <div className={`mt-1 text-[9px] font-bold tracking-[0.32em] ${light ? "text-white/70" : "text-ink-500"}`}>
-          AUTOZ &amp; SERVICES
-        </div>
-      </div>
-    </div>
+    <span className="flex items-center gap-3">
+      <Image
+        src={logo}
+        alt="Maxton Autoz and Services logo"
+        width={size}
+        height={size}
+        priority
+        className="shrink-0"
+      />
+      <span className="leading-tight">
+        <span
+          className={`block font-display text-base font-extrabold tracking-tight ${onDark ? "text-white" : "text-ink"}`}
+        >
+          Maxton Autoz
+        </span>
+        <span className={`block text-[11px] font-medium ${onDark ? "text-white/70" : "text-muted"}`}>
+          and Services Inc.
+        </span>
+      </span>
+    </span>
   );
 }

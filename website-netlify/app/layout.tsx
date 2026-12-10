@@ -1,57 +1,86 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Providers } from "@/components/Providers";
+import JsonLd from "@/components/JsonLd";
+import { business } from "@/lib/business";
+
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-manrope" });
+
+const title = "Maxton Autoz and Services | Affordable Used Cars in Calgary, AB";
+const description =
+  "Shop affordable used cars in Calgary, Alberta with Maxton Autoz and Services Inc. Explore practical vehicle options and contact us directly for straightforward enquiries.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.maxtonautoz.com"),
-  title: "Maxton Autoz & Services — Your One-Stop Auto Solution | Lagos, Nigeria",
-  description:
-    "Roadside assistance, auto repairs, vehicle inspections, diagnostics, brake service, oil change, detailing, fleet maintenance & more. Book online. Lagos & expanding across Nigeria.",
-  keywords: [
-    "auto repair Lagos", "mechanic Nigeria", "car inspection Lagos",
-    "fleet maintenance Nigeria", "car detailing Lagos", "roadside assistance Nigeria",
-    "engine diagnostics Lagos", "Maxton Autoz",
-  ],
+  metadataBase: new URL(business.url),
+  title: { default: title, template: "%s | Maxton Autoz and Services" },
+  description,
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Maxton Autoz & Services — Your One-Stop Auto Solution",
-    description: "Book any automotive service online: repairs, inspections, detailing, fleet maintenance. Lagos, Nigeria.",
     type: "website",
-    url: "https://www.maxtonautoz.com",
-    siteName: "Maxton Autoz & Services",
-    images: ["/logo.png"],
+    locale: "en_CA",
+    url: business.url,
+    siteName: business.shortName,
+    title,
+    description,
+    images: [{ url: "/logo.png", width: 512, height: 512, alt: "Maxton Autoz and Services logo" }],
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Maxton Autoz & Services — Your One-Stop Auto Solution",
-    description: "Book any automotive service online. Lagos, Nigeria.",
+    card: "summary",
+    title,
+    description,
     images: ["/logo.png"],
   },
   icons: {
     icon: [{ url: "/logo.png", type: "image/png" }],
-    apple: [{ url: "/logo.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/logo.png", type: "image/png" }],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#FFFFFF",
+};
+
+const autoDealer = {
+  "@context": "https://schema.org",
+  "@type": "AutoDealer",
+  "@id": `${business.url}/#dealer`,
+  name: business.name,
+  url: business.url,
+  telephone: "+1-825-962-6710",
+  email: business.email,
+  logo: `${business.url}/logo.png`,
+  image: `${business.url}/logo.png`,
+  currenciesAccepted: "CAD",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: business.street,
+    addressLocality: business.city,
+    addressRegion: business.region,
+    postalCode: business.postalCode,
+    addressCountry: "CA",
+  },
+  sameAs: [business.instagramUrl],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-screen bg-white text-navy">
-        <Providers>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-        </Providers>
+    <html lang="en-CA" className={`${inter.variable} ${manrope.variable}`}>
+      <body className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          Skip to main content
+        </a>
+        <Header />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <Footer />
+        <JsonLd data={autoDealer} />
       </body>
     </html>
   );

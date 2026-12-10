@@ -1,3 +1,41 @@
+# CURRENT STATE (2026-12) — `website-netlify/` is now a Canadian used-car dealership site
+
+The sections further down describe the older roadside-assistance product and are kept only as history.
+
+## What the website is now
+Public website for **Maxton Autoz and Services Inc.**, 459 Homestead Drive NE, Calgary, AB T3J 5W3. Phone (825) 962-6710, email otunmaxton@gmail.com, Instagram @maxtonautozandservices, canonical https://www.maxtonautoz.com.
+
+- Next.js 14 App Router + TypeScript + Tailwind, Yarn 1, deployed on Netlify. Every page is static. No database, no server code, no sign-in, no payments, no environment variables.
+- Routes: `/`, `/inventory`, `/inventory/[id]` (8 vehicles), `/services`, `/about`, `/financing`, `/faq`, `/contact`, `/privacy-policy`, `/sitemap.xml`, `/robots.txt`. All old marketplace/admin/login/booking routes return 404.
+- Single source of truth for vehicles: `website-netlify/lib/inventory.ts`. Business details: `lib/business.ts`. FAQ: `lib/faqs.ts`. Testimonials (hidden until real ones are added): `lib/testimonials.ts`.
+- `lib/listing.ts` withholds any price with `priceConfirmed: false` (page shows "Price to be confirmed") and detects placeholder photos by a hidden tag in the JPEG.
+- Photos: `website-netlify/public/inventory/<id>.jpg`. Overwriting a file with a real photo removes the "Photos Coming Soon" label on the next build.
+- Enquiries are `mailto:` links only. Contact options: phone, email, WhatsApp, Google Maps, Instagram.
+
+## Owner's rules (do not break)
+- Work on `main` only. Change only `website-netlify/`. Do not touch `frontend/`, `backend/`, the Nigeria branch or the root `netlify.toml`.
+- `website-netlify/public/logo.png` must stay exactly as supplied.
+- Only the 2016 Acura RDX is Available; the other seven are Coming Soon with title status "to be confirmed". The Mercedes B250 price ($8,500) is provisional and must not be shown.
+- Never invent specs, inspections, CARFAX, reviews, warranties, licences or financing approval.
+
+## Decisions and consequences
+- The owner chose to remove the old website server completely (Netlify functions, Postgres schema, `/api/*` redirects). The Expo app in `frontend/` still calls those endpoints, so its sign-in, bookings and jobs stop working once this `main` is deployed. `frontend/` was intentionally left untouched.
+- `website-netlify/netlify.toml` is the effective Netlify config (root `netlify.toml` only sets `base`). `netlify/functions/.gitkeep` exists because the root file points at that folder.
+
+## Verification done (2026-12-10)
+- `yarn build` passes (21 static pages). Testing agent iteration 25: 57/57 browser checks passed at 1440px and 390px.
+- Production security headers (CSP) simulated locally: no violations, fonts/images/interactions work.
+- Photo replacement flow tested by swapping one placeholder, rebuilding, and restoring it.
+- Local preview: `cd website-netlify && yarn build && yarn start` (port 4000). The supervisor `website` program points at a missing `/app/website` folder and is not used.
+
+## Not done / open
+- Not deployed to Netlify from this session; live-site checks (real headers, image CDN, DNS/SSL) are pending the owner's deploy.
+- Real vehicle photos, confirmed title status for the seven Coming Soon vehicles, and the final Mercedes price are pending from the owner.
+- `next build` prints a non-fatal "ESLint must be installed" notice (ESLint was never a dependency of this folder).
+
+---
+
+
 # Maxton Autoz – Product Requirements
 
 ## Overview

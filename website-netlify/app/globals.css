@@ -3,77 +3,101 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --navy: 10 37 64;
-    --ink: 13 26 46;
-  }
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   body {
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    color: #0A2540;
-    background: #FFFFFF;
+    @apply bg-white font-sans text-ink;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
   }
   ::selection {
-    background: #0A2540;
-    color: #fff;
+    background: #007aff;
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 2px solid #007aff;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-7xl px-5 md:px-8;
-  }
-  .eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-navy/70;
-  }
-  .eyebrow-light {
-    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70;
-  }
-  .h1 {
-    @apply font-display text-4xl md:text-6xl font-black tracking-[-0.03em] leading-[1.04];
-  }
-  .h2 {
-    @apply font-display text-3xl md:text-5xl font-black tracking-[-0.025em] leading-[1.08];
-  }
-  .h3 {
-    @apply font-display text-xl md:text-2xl font-extrabold tracking-tight;
-  }
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-bold text-white transition hover:bg-navy-deep active:scale-[0.98] shadow-card;
-  }
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink-200 bg-white px-6 py-3 text-sm font-bold text-navy transition hover:bg-ink-50;
-  }
-  .btn-light {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-navy transition hover:bg-ink-100 active:scale-[0.98];
-  }
-  .btn-outline-light {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10;
-  }
-  .card {
-    @apply rounded-2xl border border-ink-200 bg-white shadow-card;
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
   }
   .section {
-    @apply py-20 md:py-28;
+    @apply py-16 md:py-24;
   }
-  .section-tight {
-    @apply py-14 md:py-20;
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand-600;
   }
-  .pulse-dot {
-    @apply relative inline-flex h-2.5 w-2.5;
+  .h1 {
+    @apply font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl;
   }
-  .pulse-dot::before {
-    content: '';
-    @apply absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-75;
+  .page-title {
+    @apply font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl;
   }
-  .pulse-dot::after {
-    content: '';
-    @apply absolute inset-0 rounded-full bg-emerald-500;
+  .h2 {
+    @apply font-display text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-4xl;
+  }
+  .h3 {
+    @apply font-display text-lg font-bold tracking-tight text-ink;
+  }
+  .lead {
+    @apply text-base leading-relaxed text-muted md:text-lg;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-colors;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white shadow-card hover:bg-brand-700;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-white text-ink hover:border-ink/30 hover:bg-surface;
+  }
+  .btn-dark {
+    @apply btn bg-ink text-white hover:bg-ink/85;
+  }
+  .card {
+    @apply rounded-card border border-line bg-white shadow-card;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .input {
+    @apply block min-h-[44px] w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+  }
+  .link {
+    @apply font-medium text-brand-600 underline-offset-4 hover:underline;
+  }
+  .prose-block h2 {
+    @apply mt-10 font-display text-2xl font-extrabold tracking-tight text-ink first:mt-0;
+  }
+  .prose-block p,
+  .prose-block li {
+    @apply text-base leading-relaxed text-muted;
+  }
+  .prose-block p {
+    @apply mt-4;
+  }
+  .prose-block ul {
+    @apply mt-4 list-disc space-y-2 pl-5;
   }
 }
-
-/* Custom font loading via Google Fonts will be done in layout */
