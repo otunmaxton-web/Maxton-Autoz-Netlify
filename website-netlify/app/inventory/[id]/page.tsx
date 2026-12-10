@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronRight, Info, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, ChevronRight, Info, Mail, MessageCircle, Phone, Scale } from "lucide-react";
 import { PhotosComingSoonBadge, StatusBadge } from "@/components/Badges";
 import JsonLd from "@/components/JsonLd";
 import PaymentEstimator from "@/components/PaymentEstimator";
@@ -9,6 +9,7 @@ import ShareButtons from "@/components/ShareButtons";
 import VehicleCard, { vehicleImageAlt } from "@/components/VehicleCard";
 import VehicleGallery from "@/components/VehicleGallery";
 import { business, contactLinks } from "@/lib/business";
+import { compareHref } from "@/lib/compare";
 import { vehicleEmailHref, vehicleUrl, vehicleWhatsappHref } from "@/lib/enquiry";
 import { vehicles } from "@/lib/inventory";
 import { listedInventory, listedVehicle } from "@/lib/listing";
@@ -115,7 +116,7 @@ export default function VehiclePage({ params }: Props) {
       unitCode: "KMT",
     };
   }
-  if (!vehicle.photosComingSoon) structuredData.image = `${business.url}${vehicle.image}`;
+  if (!vehicle.photosComingSoon) structuredData.image = new URL(vehicle.image, business.url).toString();
   if (available && vehicle.price !== null) {
     structuredData.offers = {
       "@type": "Offer",
@@ -281,10 +282,14 @@ export default function VehiclePage({ params }: Props) {
           </div>
         </div>
 
-        <div className="mt-12">
+        <div className="mt-12 flex flex-wrap gap-3">
           <Link href="/inventory" className="btn-secondary" data-testid="back-to-inventory">
             <ArrowLeft size={16} aria-hidden="true" />
             Back to Inventory
+          </Link>
+          <Link href={compareHref([vehicle.id])} className="btn-secondary" data-testid="vehicle-compare">
+            <Scale size={16} aria-hidden="true" />
+            Compare With Other Vehicles
           </Link>
         </div>
       </div>

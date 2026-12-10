@@ -1,0 +1,147 @@
+{
+  "summary": "Frontend-only regression + new feature test of the static Next.js dealership site at http://localhost:4000 (iteration 26, Compare Vehicles feature + B250 price confirmation + RDX real photos). 100% of the checks requested in the review brief passed. 17 routes return 200 (/, /inventory, /compare, /services, /about, /financing, /faq, /contact, /privacy-policy and the 8 /inventory/<id> pages), /inventory/does-not-exist returns 404, sitemap.xml still lists 16 URLs and does NOT include /compare. No console errors or hydration warnings on any tested page, no horizontal overflow at 390px or 360px on /, /inventory, /inventory/rdx-2016 or /compare, and nothing is written to localStorage/sessionStorage/cookies by the compare feature.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_scripts/test_compare.py (placeholder; tests executed via browser_automation tool against production build on :4000)"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "lib/compare.ts cleanCompareIds correctly dedupes, filters unknown ids and caps at MAX_COMPARE=3 - verified via direct URL edge cases (nope,rdx-2016 -> 1 col, rdx-2016,rdx-2016 -> 1 col, 4 ids -> 3 cols, %3Cscript%3E -> empty state with no script execution and 0 console errors).",
+    "CompareView.setIds uses window.history.replaceState so Remove does not add a browser history entry (verified: history.length unchanged after Remove). Good.",
+    "InventoryBrowser keeps compare selection in the URL via appended ?compare=<id> params; clear-filters correctly does NOT clear the compare selection, and filtering by make=Ford still shows both chosen vehicles in the tray even when b250-2013 is filtered out of the grid.",
+    "VehicleCard puts the Compare label with z-10 above the stretched View Details link, so clicking the checkbox does NOT navigate (verified). Label min-height is 44px at 390px viewport - meets the 44px touch-target rule."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (no backend)", "frontend": "100%"},
+  "seed_data_creation": "None. The site has no database.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Site is served in production mode by `yarn start` at http://localhost:4000 (process name next-server). Rebuild with cd /app/website-netlify && yarn build && yarn start. Compare state lives ONLY in the URL (?compare=<id> repeated on /inventory, ?ids=a,b,c on /compare) - confirmed no localStorage/sessionStorage/cookie usage. Image optimisation allowlist (next.config.mjs remotePatterns) refuses unknown hosts with HTTP 400 and serves the customer-assets host with HTTP 200. Netlify CDN delivery and headers are not reachable from this environment and were NOT tested.",
+  "rca_of_issue": "No defects found. Two early false alarms during investigation were resolved: (1) /inventory/rdx-2016 contains data-testid='photos-coming-soon' badges, but all 3 instances are in the 'Other vehicles' related-cards section and zero are inside the RDX's own [data-testid='vehicle-gallery'] - this is the expected behaviour. (2) The B250 vehicle-email href looked wrong until URL-decoded: it decodes to exactly 'Expected availability: 2013 Mercedes-Benz B250, 157,382 km, $7,800 CAD (b250-2013)' as specified.",
+  "detailed_results": {
+    "compare_flow_desktop": {
+      "cards_rendered": 8,
+      "available_badge_ids": ["rdx-2016"],
+      "tray_before_any_tick": false,
+      "status_after_1_tick": "1 of 3 chosen to compare: 2016 Acura RDX. Tick one or two more.",
+      "compare_go_hidden_at_1": true,
+      "url_after_1_tick": "?compare=rdx-2016",
+      "status_after_3_ticks": "3 of 3 chosen to compare: 2016 Acura RDX, 2013 Mercedes-Benz B250, 2017 Hyundai Elantra.",
+      "compare_go_text_at_3": "Compare 3 Vehicles",
+      "checkboxes_disabled_at_3": 5,
+      "url_three_compare_params": true,
+      "untick_reenables_others": true,
+      "compare_toggle_does_not_navigate": true,
+      "compare_clear_removes_tray_and_params": true,
+      "filter_make_ford_keeps_both_in_tray": true,
+      "clear_filters_does_not_clear_compare": true,
+      "back_from_compare_restores_ticks_and_tray": true
+    },
+    "compare_page_content_rdx_b250_elantra": {
+      "Price": ["$11,000 CAD", "$7,800 CAD", "$7,000 CAD"],
+      "Kilometres": ["185,556 km", "157,382 km", "Approx. 120,000 km"],
+      "Body type": ["SUV", "Hatchback", "Sedan"],
+      "Drivetrain": ["All-wheel drive (AWD)", "Front-wheel drive (FWD)", "Front-wheel drive (FWD)"],
+      "Year": ["2016", "2013", "2017"],
+      "Title status": ["Active", "To be confirmed", "To be confirmed"],
+      "Availability": ["Available now", "Coming soon. Not for sale yet.", "Coming soon. Not for sale yet."],
+      "compare_count": "Comparing 3 vehicles.",
+      "column_order": ["rdx-2016", "b250-2013", "elantra-2017"],
+      "status_badges": ["Available", "Coming Soon", "Coming Soon"],
+      "photos_coming_soon_on_placeholders_only": true,
+      "compare_note_present": true,
+      "rdx_img_through_next_image_customer_assets": true,
+      "drivetrain_to_be_confirmed_for_compass_and_edge_verified_via_source": true
+    },
+    "compare_page_actions": {
+      "remove_rewrites_url_without_history_entry": true,
+      "compare_add_select_lists_only_remaining": true,
+      "adding_from_picker_updates_url_and_columns": true,
+      "compare_title_and_details_link_to_inventory_id": true,
+      "compare_back_goes_to_inventory": true
+    },
+    "compare_page_edge_cases": {
+      "no_ids_empty_state_and_picker": true,
+      "one_valid_id_text": "1 vehicle chosen. Add one or two more to compare.",
+      "unknown_ids_ignored": true,
+      "duplicates_collapsed": true,
+      "more_than_3_truncated_to_3": true,
+      "garbage_ids_empty_state_no_console_error_no_script_execution": true
+    },
+    "vehicle_compare_entry_point": {
+      "escape_2014_vehicle_compare_href": "/compare?ids=escape-2014",
+      "escape_2014_vehicle_compare_text": "Compare With Other Vehicles"
+    },
+    "mobile": {
+      "inventory_compare_label_height_at_390": 44,
+      "inventory_overflow_at_390": 0,
+      "compare_overflow_at_390": 0,
+      "compare_overflow_at_360": 0
+    },
+    "accessibility": {
+      "checkbox_aria_label_sample": "Compare 2016 Acura RDX Elite",
+      "role_table_count": 1,
+      "role_row_count": 9,
+      "role_columnheader_count": 4,
+      "role_rowheader_count": 8,
+      "role_cell_count": 24,
+      "role_status_regions": 1,
+      "table_aria_label": "Vehicle comparison",
+      "remove_button_aria_label_sample": "Remove 2013 Mercedes-Benz B250 from comparison",
+      "keyboard_tab_lands_on_compare_checkbox": true,
+      "keyboard_space_toggles_tick": true
+    },
+    "compare_seo": {
+      "title": "Compare Vehicles | Maxton Autoz and Services",
+      "canonical": "https://www.maxtonautoz.com/compare",
+      "robots": "noindex, follow",
+      "h1_count": 1,
+      "in_sitemap": false,
+      "sitemap_total_urls": 16
+    },
+    "mercedes_price": {
+      "inventory_card_shows_7800_CAD": true,
+      "detail_page_asking_price": "$7,800 CAD",
+      "coming_soon_note_present": true,
+      "call_button_text": "Call About Expected Availability",
+      "estimator_prefilled_price": "7800",
+      "email_subject_decoded": "Expected availability: 2013 Mercedes-Benz B250, 157,382 km, $7,800 CAD (b250-2013)",
+      "no_price_to_be_confirmed_or_8500_anywhere": true,
+      "car_jsonld_has_no_offers": true,
+      "sort_price_asc_order": ["forte5-2013", "escape-2014", "compass-2018", "elantra-2017", "edge-2015", "b250-2013", "rdx-2016", "qx60-2016"],
+      "maxPrice_7500_excludes_b250_and_no_price_filter_note": true
+    },
+    "rdx_photos": {
+      "image_loads_through_next_image_customer_assets": true,
+      "no_photos_coming_soon_badge_on_rdx_itself": true,
+      "other_7_vehicles_still_show_photos_coming_soon": true,
+      "gallery_thumbnail_count_on_rdx": 3,
+      "clicking_thumb_2_and_3_changes_main_image_src": true,
+      "aria_current_set_on_clicked_thumb": true,
+      "single_photo_vehicle_shows_no_thumbnails": true,
+      "og_image": "https://customer-assets-4nw71qhi.emergentagent.net/job_emergency-garage/artifacts/2b1049f8489ce6cb_IMG_3986.webp",
+      "twitter_image": "https://customer-assets-4nw71qhi.emergentagent.net/job_emergency-garage/artifacts/2b1049f8489ce6cb_IMG_3986.webp",
+      "twitter_card": "summary_large_image",
+      "rdx_jsonld_has_image_and_offer_InStock_11000": true,
+      "b250_og_image_is_logo_png": "https://www.maxtonautoz.com/logo.png"
+    },
+    "image_security": {
+      "example_com_refused": 400,
+      "customer_assets_allowed": 200
+    },
+    "state_storage": {"localStorage_keys": 0, "sessionStorage_keys": 0, "document_cookie": ""},
+    "content_rules_check_on_new_compare_text": {"forbidden_words_found": []},
+    "regression": {
+      "all_routes_200": true,
+      "unknown_inventory_404": true,
+      "home_hero_shows_rdx_with_11000_and_image_loads": true,
+      "home_search_make_Ford_lands_on_inventory_with_2_cards": true,
+      "testimonials_section_not_rendered_on_home": true,
+      "console_errors_or_hydration_warnings": 0
+    }
+  }
+}

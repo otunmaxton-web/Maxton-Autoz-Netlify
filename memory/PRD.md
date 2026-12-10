@@ -6,16 +6,20 @@ The sections further down describe the older roadside-assistance product and are
 Public website for **Maxton Autoz and Services Inc.**, 459 Homestead Drive NE, Calgary, AB T3J 5W3. Phone (825) 962-6710, email otunmaxton@gmail.com, Instagram @maxtonautozandservices, canonical https://www.maxtonautoz.com.
 
 - Next.js 14 App Router + TypeScript + Tailwind, Yarn 1, deployed on Netlify. Every page is static. No database, no server code, no sign-in, no payments, no environment variables.
-- Routes: `/`, `/inventory`, `/inventory/[id]` (8 vehicles), `/services`, `/about`, `/financing`, `/faq`, `/contact`, `/privacy-policy`, `/sitemap.xml`, `/robots.txt`. All old marketplace/admin/login/booking routes return 404.
+- Routes: `/`, `/inventory`, `/inventory/[id]` (8 vehicles), `/compare` (noindex, not in sitemap), `/services`, `/about`, `/financing`, `/faq`, `/contact`, `/privacy-policy`, `/sitemap.xml`, `/robots.txt`. All old marketplace/admin/login/booking routes return 404.
+- Compare: tick boxes on inventory cards (max 3, `components/InventoryBrowser.tsx`) → `/compare?ids=a,b,c` (`components/CompareView.tsx`, `lib/compare.ts`). Selection lives only in the page address; nothing is stored in the browser.
 - Single source of truth for vehicles: `website-netlify/lib/inventory.ts`. Business details: `lib/business.ts`. FAQ: `lib/faqs.ts`. Testimonials (hidden until real ones are added): `lib/testimonials.ts`.
 - `lib/listing.ts` withholds any price with `priceConfirmed: false` (page shows "Price to be confirmed") and detects placeholder photos by a hidden tag in the JPEG.
 - Photos: `website-netlify/public/inventory/<id>.jpg`. Overwriting a file with a real photo removes the "Photos Coming Soon" label on the next build.
+- Owner-uploaded photos are NOT copied into the repo (platform rule). They are made public with `set_asset_visibility` and referenced by URL in `lib/inventory.ts` (`UPLOADS` constant); the host is allow-listed in `next.config.mjs` `images.remotePatterns`. The 2016 Acura RDX uses 3 such photos (IMG_3986 main, IMG_3987, IMG_3979). Uploads are portrait 1500x2000: cards and the hero crop to 4:3, the vehicle page gallery shows the whole photo over a blurred backdrop.
 - Enquiries are `mailto:` links only. Contact options: phone, email, WhatsApp, Google Maps, Instagram.
 
 ## Owner's rules (do not break)
 - Work on `main` only. Change only `website-netlify/`. Do not touch `frontend/`, `backend/`, the Nigeria branch or the root `netlify.toml`.
 - `website-netlify/public/logo.png` must stay exactly as supplied.
-- Only the 2016 Acura RDX is Available; the other seven are Coming Soon with title status "to be confirmed". The Mercedes B250 price ($8,500) is provisional and must not be shown.
+- Only the 2016 Acura RDX is Available; the other seven are Coming Soon with title status "to be confirmed" (owner was asked for the statuses on 2026-12-10 and has not supplied them yet).
+- The Mercedes B250 price was confirmed by the owner at $7,800 (2026-12-10). Use `priceConfirmed: false` for any future price that is not final.
+- Testimonials stay hidden until the owner supplies real customer reviews. The owner asked for generated reviews; this was declined because published reviews must be genuine.
 - Never invent specs, inspections, CARFAX, reviews, warranties, licences or financing approval.
 
 ## Decisions and consequences
@@ -30,7 +34,8 @@ Public website for **Maxton Autoz and Services Inc.**, 459 Homestead Drive NE, C
 
 ## Not done / open
 - Not deployed to Netlify from this session; live-site checks (real headers, image CDN, DNS/SSL) are pending the owner's deploy.
-- Real vehicle photos, confirmed title status for the seven Coming Soon vehicles, and the final Mercedes price are pending from the owner.
+- Real photos for the seven Coming Soon vehicles and their confirmed title status are pending from the owner.
+- The RDX photos show hail dents and a cracked windshield; the listing text does not mention condition. Flagged to the owner; do not write condition claims without their wording.
 - `next build` prints a non-fatal "ESLint must be installed" notice (ESLint was never a dependency of this folder).
 
 ---

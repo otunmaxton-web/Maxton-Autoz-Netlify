@@ -22,14 +22,23 @@ export default function VehicleGallery({
 
   return (
     <div data-testid="vehicle-gallery">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-card border border-line bg-surface">
+      <div className="relative aspect-square overflow-hidden rounded-card border border-line bg-surface sm:aspect-[4/3]">
+        {/* The whole photo is shown, never cropped. A soft blurred copy fills the space around a tall photo. */}
+        <Image
+          src={current}
+          alt=""
+          aria-hidden="true"
+          fill
+          sizes="96px"
+          className="scale-110 object-cover opacity-70 blur-2xl"
+        />
         <Image
           src={current}
           alt={alt}
           fill
           priority
           sizes="(min-width: 1024px) 760px, 100vw"
-          className="object-cover"
+          className="object-contain"
           data-testid="vehicle-main-image"
         />
         {children}

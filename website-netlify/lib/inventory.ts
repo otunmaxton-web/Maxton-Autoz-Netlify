@@ -12,6 +12,10 @@
  * has been replaced. To add more photos of a vehicle, save them in the same
  * folder and add their paths to that vehicle's `gallery` list.
  *
+ * A photo can also be a full web address (https://…) when it is hosted as an
+ * uploaded file instead of sitting in /public/inventory/. The website it is
+ * hosted on must be listed under `images.remotePatterns` in next.config.mjs.
+ *
  * This file is only read while the site is being built. Pages receive their
  * vehicles through lib/listing.ts, and labels and formatting ("$11,000",
  * "185,556 km") live in lib/vehicle-format.ts.
@@ -69,6 +73,9 @@ export type ListedVehicle = Omit<Vehicle, "price"> & {
   price: number | null;
   photosComingSoon: boolean;
 };
+
+/** Where the owner's uploaded vehicle photos are hosted. */
+const UPLOADS = "https://customer-assets-4nw71qhi.emergentagent.net/job_emergency-garage/artifacts";
 
 export const vehicles: Vehicle[] = [
   {
@@ -188,8 +195,13 @@ export const vehicles: Vehicle[] = [
     drivetrain: "AWD",
     titleStatus: "active",
     conditionNote: TITLE_DISCLOSURES.active,
-    image: "/inventory/rdx-2016.jpg",
-    gallery: ["/inventory/rdx-2016.jpg"],
+    // The owner's own photos: front three-quarter (main), front, and rear.
+    image: `${UPLOADS}/2b1049f8489ce6cb_IMG_3986.webp`,
+    gallery: [
+      `${UPLOADS}/2b1049f8489ce6cb_IMG_3986.webp`,
+      `${UPLOADS}/656d74d15fd8c6d4_IMG_3987.webp`,
+      `${UPLOADS}/64ecc7620faa3b44_IMG_3979.webp`,
+    ],
     featured: true,
   },
   {
@@ -199,9 +211,8 @@ export const vehicles: Vehicle[] = [
     model: "B250",
     trim: null,
     kilometres: 157382,
-    // Provisional figure. Not shown on the website until priceConfirmed is true.
-    price: 8500,
-    priceConfirmed: false,
+    price: 7800,
+    priceConfirmed: true,
     status: "coming-soon",
     bodyType: "Hatchback",
     drivetrain: "FWD",

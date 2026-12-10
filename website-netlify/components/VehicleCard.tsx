@@ -11,7 +11,18 @@ export function vehicleImageAlt(vehicle: ListedVehicle): string {
     : vehicleTitle(vehicle);
 }
 
-export default function VehicleCard({ vehicle, priority = false }: { vehicle: ListedVehicle; priority?: boolean }) {
+/** When given, the card shows a Compare tick box (used on the inventory page). */
+type CompareControl = { checked: boolean; disabled: boolean; onChange: () => void };
+
+export default function VehicleCard({
+  vehicle,
+  priority = false,
+  compare,
+}: {
+  vehicle: ListedVehicle;
+  priority?: boolean;
+  compare?: CompareControl;
+}) {
   const title = vehicleTitle(vehicle);
 
   return (
@@ -32,6 +43,26 @@ export default function VehicleCard({ vehicle, priority = false }: { vehicle: Li
         <div className="absolute left-3 top-3">
           <StatusBadge status={vehicle.status} />
         </div>
+        {compare && (
+          // z-10 keeps the tick box clickable above the card's stretched link.
+          <label
+            title={compare.disabled ? "You can compare up to 3 vehicles at a time" : undefined}
+            className={`absolute right-3 top-3 z-10 inline-flex min-h-[44px] items-center gap-2 rounded-full px-3.5 text-xs font-semibold shadow-card ${
+              compare.checked ? "bg-brand-600 text-white" : "bg-white text-ink ring-1 ring-line"
+            } ${compare.disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+            data-testid="compare-toggle"
+          >
+            <input
+              type="checkbox"
+              checked={compare.checked}
+              disabled={compare.disabled}
+              onChange={compare.onChange}
+              aria-label={`Compare ${title}`}
+              className={`h-4 w-4 ${compare.checked ? "accent-white" : "accent-brand-600"}`}
+            />
+            Compare
+          </label>
+        )}
         {vehicle.photosComingSoon && (
           <div className="absolute bottom-3 left-3">
             <PhotosComingSoonBadge />

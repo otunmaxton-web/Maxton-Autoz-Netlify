@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal } from "lucide-react";
 import VehicleCard from "./VehicleCard";
+import { MAX_COMPARE, cleanCompareIds, compareHref } from "@/lib/compare";
 import type { ListedVehicle } from "@/lib/inventory";
 import {
   KILOMETRE_RANGES,
@@ -12,6 +14,7 @@ import {
   SORT_OPTIONS,
   STATUS_LABELS,
   formatCad,
+  vehicleName,
 } from "@/lib/vehicle-format";
 
 type Filters = {
@@ -58,12 +61,14 @@ function parseFilters(params: URLSearchParams, { makes, bodyTypes }: Choices): F
   };
 }
 
-function serialiseFilters(filters: Filters): string {
+function serialise(filters: Filters, compareIds: string[]): string {
   const params = new URLSearchParams();
   for (const key of FILTER_KEYS) {
     const value = key === "q" ? filters.q.trim() : filters[key];
     if (value && value !== DEFAULTS[key]) params.set(key, value);
   }
+  // Vehicles ticked for comparison are kept in the address too, so Back returns to the same selection.
+  for (const id of compareIds) params.append("compare", id);
   return params.toString();
 }
 
@@ -126,7 +131,12 @@ export default function InventoryBrowser({ vehicles }: { vehicles: ListedVehicle
   );
   const { makes, bodyTypes } = choices;
 
+  const knownIds = useMemo(() => vehicles.map((vehicle) => vehicle.id), [vehicles]);
+
   const [filters, setFilters] = useState<Filters>(() => parseFilters(searchParams, choices));
+  const [compareIds, setCompareIds] = useState<string[]>(() =>
+    cleanCompareIds(searchParams.getAll("compare"), knownIds),
+  );
   const [panelOpen, setPanelOpen] = useState(false);
   const lastQuery = useRef(query);
 
@@ -134,20 +144,30 @@ export default function InventoryBrowser({ vehicles }: { vehicles: ListedVehicle
   useEffect(() => {
     if (query !== lastQuery.current) {
       lastQuery.current = query;
-      setFilters(parseFilters(new URLSearchParams(query), choices));
+      const params = new URLSearchParams(query);
+      setFilters(parseFilters(params, choices));
+      setCompareIds(cleanCompareIds(params.getAll("compare"), knownIds));
     }
-  }, [query, choices]);
+  }, [query, choices, knownIds]);
 
   // Keep the address in step with the filters so a filtered view can be shared.
   useEffect(() => {
-    const next = serialiseFilters(filters);
+    const next = serialise(filters, compareIds);
     if (next !== lastQuery.current) {
       lastQuery.current = next;
       window.history.replaceState(null, "", next ? `${pathname}?${next}` : pathname);
     }
-  }, [filters, pathname]);
+  }, [filters, compareIds, pathname]);
 
   const { results, hiddenForPrice } = useMemo(() => applyFilters(vehicles, filters), [vehicles, filters]);
+
+  const compared = compareIds.flatMap((id) => vehicles.find((vehicle) => vehicle.id === id) ?? []);
+  const compareFull = compareIds.length >= MAX_COMPARE;
+  const toggleCompare = (id: string) =>
+    setCompareIds((current) => {
+      if (current.includes(id)) return current.filter((item) => item !== id);
+      return current.length < MAX_COMPARE ? [...current, id] : current;
+    });
 
   const update = (key: keyof Filters) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setFilters((current) => ({ ...current, [key]: event.target.value }));
@@ -345,6 +365,9 @@ export default function InventoryBrowser({ vehicles }: { vehicles: ListedVehicle
           <p className="text-sm text-muted" role="status" aria-live="polite" data-testid="results-count">
             Showing {results.length} of {vehicles.length} vehicles
           </p>
+          <p className="mt-1 text-sm text-muted" data-testid="compare-hint">
+            Tick Compare on two or three vehicles to see them side by side.
+          </p>
           {hiddenForPrice > 0 && (
             <p className="mt-1 text-sm text-muted" data-testid="price-filter-note">
               {hiddenForPrice === 1
@@ -358,7 +381,15 @@ export default function InventoryBrowser({ vehicles }: { vehicles: ListedVehicle
               {results.map((vehicle, index) => (
                 <li key={vehicle.id} className="flex">
                   <div className="flex w-full flex-col [&>article]:flex-1">
-                    <VehicleCard vehicle={vehicle} priority={index < 3} />
+                    <VehicleCard
+                      vehicle={vehicle}
+                      priority={index < 3}
+                      compare={{
+                        checked: compareIds.includes(vehicle.id),
+                        disabled: compareFull && !compareIds.includes(vehicle.id),
+                        onChange: () => toggleCompare(vehicle.id),
+                      }}
+                    />
                   </div>
                 </li>
               ))}
@@ -372,6 +403,36 @@ export default function InventoryBrowser({ vehicles }: { vehicles: ListedVehicle
               <button type="button" onClick={() => setFilters(DEFAULTS)} className="btn-primary mt-6">
                 Clear filters
               </button>
+            </div>
+          )}
+
+          {/* Stays at the bottom of the screen while vehicles are ticked for comparison. */}
+          {compared.length > 0 && (
+            <div className="sticky bottom-4 z-20 mt-8" data-testid="compare-tray">
+              <div className="card flex flex-col gap-3 p-4 shadow-lift sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-ink" role="status" aria-live="polite" data-testid="compare-status">
+                  <span className="font-semibold">
+                    {compared.length} of {MAX_COMPARE} chosen to compare:
+                  </span>{" "}
+                  <span className="text-muted">{compared.map(vehicleName).join(", ")}.</span>
+                  {compared.length === 1 && " Tick one or two more."}
+                </p>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCompareIds([])}
+                    className="btn-secondary px-4"
+                    data-testid="compare-clear"
+                  >
+                    Clear
+                  </button>
+                  {compared.length > 1 && (
+                    <Link href={compareHref(compareIds)} className="btn-primary flex-1" data-testid="compare-go">
+                      Compare {compared.length} Vehicles
+                    </Link>
+                  )}
+                </div>
+              </div>
             </div>
           )}
         </div>

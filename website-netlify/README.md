@@ -15,6 +15,7 @@ no environment variables or secrets.
 | `/` | Homepage |
 | `/inventory` | All vehicles, with search, filters and sorting |
 | `/inventory/<id>` | One page per vehicle, for example `/inventory/rdx-2016` |
+| `/compare` | Two or three vehicles side by side, picked with the Compare tick boxes on the inventory page |
 | `/services` | Services |
 | `/about` | About us and mission |
 | `/financing` | Financing information (information only) |
@@ -64,6 +65,14 @@ photo.
 To show more than one photo of a vehicle, save the extra files in the same folder
 (for example `rdx-2016-2.jpg`) and add their paths to that vehicle's `gallery`
 list in `lib/inventory.ts`.
+
+A photo can also be a full web address (starting with `https://`) instead of a
+file in this folder. The 2016 Acura RDX uses three uploaded photos this way; its
+old placeholder file is no longer used. If photos are ever hosted on a different
+website, add that website to `images.remotePatterns` in `next.config.mjs`.
+
+Photos of any shape work. Inventory cards crop to the middle of the photo, and
+the vehicle's own page shows the whole photo.
 
 ### Change the phone number, email, address or Instagram
 

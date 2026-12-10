@@ -21,6 +21,8 @@ import { displayOrder, getFeaturedVehicle, vehicles, type ListedVehicle, type Ve
 const PLACEHOLDER_TAG = "maxton-autoz-placeholder";
 
 function isPlaceholder(publicPath: string): boolean {
+  // A photo given as a full web address is one of the owner's uploaded photos.
+  if (/^https?:\/\//.test(publicPath)) return false;
   try {
     const file = path.join(process.cwd(), "public", publicPath);
     const handle = fs.openSync(file, "r");

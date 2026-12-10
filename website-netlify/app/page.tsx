@@ -135,7 +135,7 @@ export default function HomePage() {
           </div>
 
           <article className="card relative overflow-hidden shadow-lift" data-testid="featured-vehicle">
-            <div className="relative aspect-[4/3] bg-surface sm:aspect-[16/10]">
+            <div className="relative aspect-[4/3] bg-surface">
               <Image
                 src={featured.image}
                 alt={vehicleImageAlt(featured)}
