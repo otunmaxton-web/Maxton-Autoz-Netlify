@@ -67,12 +67,17 @@ To show more than one photo of a vehicle, save the extra files in the same folde
 list in `lib/inventory.ts`.
 
 A photo can also be a full web address (starting with `https://`) instead of a
-file in this folder. The 2016 Acura RDX uses three uploaded photos this way; its
+file in this folder. The 2016 Acura RDX uses four uploaded photos this way; its
 old placeholder file is no longer used. If photos are ever hosted on a different
 website, add that website to `images.remotePatterns` in `next.config.mjs`.
 
 Photos of any shape work. Inventory cards crop to the middle of the photo, and
 the vehicle's own page shows the whole photo.
+
+If a photo was saved lying on its side, add its path to that vehicle's
+`sidewaysPhotos` list in `lib/inventory.ts` and the website will turn it
+upright. Link previews (WhatsApp, Facebook) and search results cannot turn a
+photo, so they use the vehicle's first photo that is not in that list.
 
 ### Change the phone number, email, address or Instagram
 

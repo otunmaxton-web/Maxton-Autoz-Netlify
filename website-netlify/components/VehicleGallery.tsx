@@ -11,13 +11,23 @@ const arrow =
  * A vehicle's photos: one large photo on a charcoal frame, with arrows, a
  * counter and thumbnails once the vehicle has more than one photo in its
  * `gallery` list. The whole photo is always shown, never cropped, so tall
- * phone photos and wide photos both work.
+ * phone photos and wide photos both work. Photos listed in `sideways` were
+ * saved lying on their side and are turned upright.
  */
-export default function VehicleGallery({ images, alt }: { images: string[]; alt: string }) {
+export default function VehicleGallery({
+  images,
+  alt,
+  sideways = [],
+}: {
+  images: string[];
+  alt: string;
+  sideways?: string[];
+}) {
   const [index, setIndex] = useState(0);
   const count = images.length;
   const many = count > 1;
   const current = images[index] ?? images[0];
+  const holder = (src: string) => (sideways.includes(src) ? "photo-turned" : "absolute inset-0");
   const step = (change: number) => setIndex((value) => (value + change + count) % count);
 
   // The left and right arrow keys move through the photos while the gallery has focus.
@@ -29,17 +39,18 @@ export default function VehicleGallery({ images, alt }: { images: string[]; alt:
 
   return (
     <div onKeyDown={onKeyDown} data-testid="vehicle-gallery">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-ink sm:aspect-[4/3] lg:aspect-[5/4]">
-        <Image
-          key={current}
-          src={current}
-          alt={many ? `${alt}, photo ${index + 1} of ${count}` : alt}
-          fill
-          priority={index === 0}
-          sizes="(min-width: 1024px) 760px, 100vw"
-          className="object-contain"
-          data-testid="vehicle-main-image"
-        />
+      <div className="photo-frame relative aspect-[4/5] overflow-hidden rounded-card bg-ink sm:aspect-[4/3] lg:aspect-[5/4]">
+        <span key={current} className={holder(current)}>
+          <Image
+            src={current}
+            alt={many ? `${alt}, photo ${index + 1} of ${count}` : alt}
+            fill
+            priority={index === 0}
+            sizes="(min-width: 1024px) 760px, 100vw"
+            className="object-contain"
+            data-testid="vehicle-main-image"
+          />
+        </span>
         {many && (
           <>
             <button
@@ -80,12 +91,14 @@ export default function VehicleGallery({ images, alt }: { images: string[]; alt:
                 onClick={() => setIndex(i)}
                 aria-label={`Show photo ${i + 1} of ${count}`}
                 aria-current={i === index ? "true" : undefined}
-                className={`relative block aspect-[4/3] w-full overflow-hidden rounded-lg transition-opacity duration-200 ${
+                className={`photo-frame relative block aspect-[4/3] w-full overflow-hidden rounded-lg transition-opacity duration-200 ${
                   i === index ? "ring-2 ring-brand ring-offset-2" : "opacity-70 hover:opacity-100"
                 }`}
                 data-testid="gallery-thumb"
               >
-                <Image src={src} alt="" fill sizes="120px" className="object-cover" />
+                <span className={holder(src)}>
+                  <Image src={src} alt="" fill sizes="120px" className="object-cover" />
+                </span>
               </button>
             </li>
           ))}

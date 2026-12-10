@@ -59,6 +59,12 @@ export interface Vehicle {
   image: string;
   /** All photos for the vehicle's page, main photo first. */
   gallery: string[];
+  /**
+   * Photos that were saved lying on their side. The website turns them upright.
+   * Link previews and search results cannot, so they use the vehicle's first
+   * photo that is not in this list.
+   */
+  sidewaysPhotos?: string[];
   /** The featured vehicle is shown in the homepage hero. */
   featured?: boolean;
 }
@@ -195,12 +201,18 @@ export const vehicles: Vehicle[] = [
     drivetrain: "AWD",
     titleStatus: "active",
     conditionNote: TITLE_DISCLOSURES.active,
-    // The owner's own photos: front three-quarter (main), front, and rear.
-    image: `${UPLOADS}/2b1049f8489ce6cb_IMG_3986.webp`,
+    // The owner's own photos: side with the doors open (main), rear
+    // three-quarter, front seats, and steering wheel and dashboard.
+    image: `${UPLOADS}/69f6b2f2bbc000c2_IMG_3983%202.webp`,
     gallery: [
-      `${UPLOADS}/2b1049f8489ce6cb_IMG_3986.webp`,
-      `${UPLOADS}/656d74d15fd8c6d4_IMG_3987.webp`,
+      `${UPLOADS}/69f6b2f2bbc000c2_IMG_3983%202.webp`,
       `${UPLOADS}/64ecc7620faa3b44_IMG_3979.webp`,
+      `${UPLOADS}/5fdf5f8319c6b83f_IMG_3973.webp`,
+      `${UPLOADS}/ce458735af408b86_IMG_3972.webp`,
+    ],
+    sidewaysPhotos: [
+      `${UPLOADS}/69f6b2f2bbc000c2_IMG_3983%202.webp`,
+      `${UPLOADS}/ce458735af408b86_IMG_3972.webp`,
     ],
     featured: true,
   },

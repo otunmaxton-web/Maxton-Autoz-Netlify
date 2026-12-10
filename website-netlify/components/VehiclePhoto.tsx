@@ -55,7 +55,7 @@ export default function VehiclePhoto({
     );
   }
 
-  return (
+  const photo = (
     <Image
       src={vehicle.image}
       alt={vehicleTitle(vehicle)}
@@ -65,4 +65,14 @@ export default function VehiclePhoto({
       className={`object-cover ${className}`}
     />
   );
+
+  // A photo that was saved lying on its side is turned upright (see .photo-turned in globals.css).
+  if (vehicle.sidewaysPhotos?.includes(vehicle.image)) {
+    return (
+      <span className="photo-frame absolute inset-0">
+        <span className="photo-turned">{photo}</span>
+      </span>
+    );
+  }
+  return photo;
 }

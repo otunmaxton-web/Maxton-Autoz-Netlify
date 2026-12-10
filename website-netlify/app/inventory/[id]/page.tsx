@@ -12,7 +12,7 @@ import VehiclePhoto from "@/components/VehiclePhoto";
 import { business, contactLinks } from "@/lib/business";
 import { compareHref } from "@/lib/compare";
 import { vehicleEmailHref, vehicleUrl, vehicleWhatsappHref } from "@/lib/enquiry";
-import { vehicles } from "@/lib/inventory";
+import { vehicles, type ListedVehicle } from "@/lib/inventory";
 import { listedInventory, listedVehicle } from "@/lib/listing";
 import {
   STATUS_LABELS,
@@ -35,6 +35,14 @@ export function generateStaticParams() {
   return vehicles.map((vehicle) => ({ id: vehicle.id }));
 }
 
+/**
+ * The photo used in link previews and search results, which show the file
+ * exactly as it was saved: the vehicle's first photo that is the right way up.
+ */
+function previewPhoto(vehicle: ListedVehicle): string {
+  return vehicle.gallery.find((src) => !vehicle.sidewaysPhotos?.includes(src)) ?? vehicle.image;
+}
+
 export function generateMetadata({ params }: Props): Metadata {
   const vehicle = listedVehicle(params.id);
   if (!vehicle) return {};
@@ -50,7 +58,7 @@ export function generateMetadata({ params }: Props): Metadata {
   // Link previews show the logo until the placeholder is replaced by a real photo.
   const shareImage = vehicle.photosComingSoon
     ? { url: "/logo.png", width: 512, height: 512, alt: "Maxton Autoz and Services logo" }
-    : { url: vehicle.image, alt: title };
+    : { url: previewPhoto(vehicle), alt: title };
 
   return {
     title: pageTitle,
@@ -118,7 +126,7 @@ export default function VehiclePage({ params }: Props) {
       unitCode: "KMT",
     };
   }
-  if (!vehicle.photosComingSoon) structuredData.image = new URL(vehicle.image, business.url).toString();
+  if (!vehicle.photosComingSoon) structuredData.image = new URL(previewPhoto(vehicle), business.url).toString();
   if (available && vehicle.price !== null) {
     structuredData.offers = {
       "@type": "Offer",
@@ -179,7 +187,7 @@ export default function VehiclePage({ params }: Props) {
                 <VehiclePhoto vehicle={vehicle} sizes="(min-width: 1024px) 760px, 100vw" />
               </div>
             ) : (
-              <VehicleGallery images={images} alt={title} />
+              <VehicleGallery images={images} alt={title} sideways={vehicle.sidewaysPhotos} />
             )}
           </div>
 

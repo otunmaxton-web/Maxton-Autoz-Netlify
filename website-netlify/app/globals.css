@@ -52,6 +52,29 @@
   .eyebrow-light {
     @apply text-xs font-semibold uppercase tracking-[0.16em] text-white/60;
   }
+  /*
+   * A photo that was saved lying on its side (see `sidewaysPhotos` in
+   * lib/inventory.ts) is laid out in a box the size of its frame turned a
+   * quarter-turn, then rotated upright. Browsers too old to do this show the
+   * photo as it was saved.
+   */
+  .photo-frame {
+    container-type: size;
+  }
+  .photo-turned {
+    position: absolute;
+    inset: 0;
+  }
+  @supports (width: 1cqw) {
+    .photo-turned {
+      inset: auto;
+      left: 50%;
+      top: 50%;
+      width: 100cqh;
+      height: 100cqw;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  }
   /* Plain notice box for disclosures and disclaimers. */
   .note {
     @apply flex gap-3 rounded-lg border border-line bg-surface p-4;
