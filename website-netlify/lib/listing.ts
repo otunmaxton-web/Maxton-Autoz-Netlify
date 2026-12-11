@@ -37,3 +37,19 @@ export async function featuredVehicle(): Promise<ListedVehicle | undefined> {
   const forSale = (await listedInventory()).filter((vehicle) => vehicle.status !== "sold");
   return forSale.find((vehicle) => vehicle.featured) ?? forSale[0];
 }
+
+/**
+ * The vehicles most like the given one, for the bottom of its page: the same
+ * body style first, then the closest price. Sold vehicles are left out.
+ */
+export function similarVehicles(vehicle: ListedVehicle, inventory: ListedVehicle[], count = 3): ListedVehicle[] {
+  // A vehicle without a price cannot be compared on price, so it goes last.
+  const priceGap = (other: ListedVehicle) =>
+    vehicle.price === null || other.price === null ? Number.MAX_SAFE_INTEGER : Math.abs(other.price - vehicle.price);
+  const otherBody = (other: ListedVehicle) => Number(other.bodyType !== vehicle.bodyType);
+
+  return inventory
+    .filter((other) => other.id !== vehicle.id && other.status !== "sold")
+    .sort((a, b) => otherBody(a) - otherBody(b) || priceGap(a) - priceGap(b))
+    .slice(0, count);
+}

@@ -8,7 +8,7 @@ const STYLES: Record<VehicleStatus, { badge: string; dot: string }> = {
   sold: { badge: "bg-white text-muted ring-1 ring-line", dot: "bg-muted" },
 };
 
-/** Availability label with a small coloured dot. Only Available is filled charcoal. */
+/** Availability label with a small coloured dot. Only Available is filled navy. */
 export function StatusBadge({ status }: { status: VehicleStatus }) {
   const style = STYLES[status];
   return (

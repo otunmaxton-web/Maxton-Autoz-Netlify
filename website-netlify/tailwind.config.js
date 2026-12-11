@@ -14,12 +14,13 @@ module.exports = {
           600: "#0068D6",
           700: "#0055B3",
         },
-        // Deep charcoal. The 700/800 steps are slightly lifted shades for hover
-        // states and panels that sit on a charcoal section.
+        // Navy, taken from the blues in the Maxton Autoz logo. The 700/800 steps
+        // are slightly lifted shades for hover states and panels that sit on a
+        // navy section.
         ink: {
-          DEFAULT: "#0A0A0C",
-          700: "#26262C",
-          800: "#16161A",
+          DEFAULT: "#0B1F3A",
+          700: "#1D3A63",
+          800: "#122A4B",
         },
         surface: "#F8F9FA",
         muted: "#6B7280",
@@ -33,8 +34,8 @@ module.exports = {
         card: "12px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(10, 10, 12, 0.05)",
-        lift: "0 2px 6px rgba(10, 10, 12, 0.04), 0 20px 40px -24px rgba(10, 10, 12, 0.28)",
+        card: "0 1px 2px rgba(11, 31, 58, 0.06)",
+        lift: "0 2px 6px rgba(11, 31, 58, 0.05), 0 20px 40px -24px rgba(11, 31, 58, 0.30)",
       },
     },
   },

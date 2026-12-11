@@ -8,7 +8,7 @@ const arrow =
   "absolute top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-card transition-colors duration-200 hover:bg-surface";
 
 /**
- * A vehicle's photos: one large photo on a charcoal frame, with arrows, a
+ * A vehicle's photos: one large photo on a navy frame, with arrows, a
  * counter and thumbnails once the vehicle has more than one photo in its
  * `gallery` list. The whole photo is always shown, never cropped, so tall
  * phone photos and wide photos both work. Photos listed in `sideways` were

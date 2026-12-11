@@ -14,7 +14,7 @@ import { business, contactLinks } from "@/lib/business";
 import { compareHref } from "@/lib/compare";
 import { vehicleEmailHref, vehicleUrl, vehicleWhatsappHref } from "@/lib/enquiry";
 import type { ListedVehicle } from "@/lib/inventory";
-import { listedInventory, listedVehicle } from "@/lib/listing";
+import { listedInventory, listedVehicle, similarVehicles } from "@/lib/listing";
 import {
   STATUS_LABELS,
   TITLE_STATUS_LABELS,
@@ -107,7 +107,7 @@ export default async function VehiclePage({ params }: Props) {
   const asking = askingPrice(vehicle);
   const accident = accidentLabel(vehicle);
   const images = vehicle.gallery;
-  const others = inventory.filter((item) => item.id !== vehicle.id && item.status !== "sold").slice(0, 3);
+  const similar = similarVehicles(vehicle, inventory);
 
   // Only details that have been supplied are listed. Nothing is filled in with a guess.
   const details = [
@@ -486,14 +486,19 @@ export default async function VehiclePage({ params }: Props) {
         </div>
       </div>
 
-      {others.length > 0 && (
-        <section className="section border-t border-line bg-surface" aria-labelledby="others-title">
+      {similar.length > 0 && (
+        <section
+          className="section border-t border-line bg-surface"
+          aria-labelledby="similar-title"
+          data-testid="similar-vehicles"
+        >
           <div className="container-page">
-            <h2 id="others-title" className="h2">
-              Other vehicles
+            <h2 id="similar-title" className="h2">
+              Similar vehicles
             </h2>
+            <p className="lead mt-3">The closest matches to this one by body style and price.</p>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {others.map((item) => (
+              {similar.map((item) => (
                 <li key={item.id} className="flex flex-col [&>article]:flex-1">
                   <VehicleCard vehicle={item} />
                 </li>
