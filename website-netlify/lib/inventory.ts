@@ -6,26 +6,27 @@
  * so editing a record here updates the homepage, the inventory page, the
  * vehicle's own page, the sitemap and the search metadata together.
  *
- * Photos live in /public/inventory/. To replace a photo, overwrite the file
- * with the same name (for example /public/inventory/rdx-2016.jpg). The
- * "Photos Coming Soon" label disappears by itself once the placeholder file
- * has been replaced. To add more photos of a vehicle, save them in the same
- * folder and add their paths to that vehicle's `gallery` list.
+ * Leave a detail as `null` when it has not been confirmed. The website then
+ * leaves it out, and the matching search filter only offers values that some
+ * vehicle really has. Nothing is ever filled in with a guess.
  *
- * A photo can also be a full web address (https://…) when it is hosted as an
- * uploaded file instead of sitting in /public/inventory/. The website it is
- * hosted on must be listed under `images.remotePatterns` in next.config.mjs.
+ * Photos are full web addresses of the owner's uploaded photos, main photo
+ * first. The website they are hosted on must be listed under
+ * `images.remotePatterns` in next.config.mjs. A vehicle with an empty `photos`
+ * list shows a plain "Photos coming soon" panel.
  *
- * This file is only read while the site is being built. Pages receive their
- * vehicles through lib/listing.ts, and labels and formatting ("$11,000",
- * "185,556 km") live in lib/vehicle-format.ts.
+ * Pages receive their vehicles through lib/listing.ts, and labels and
+ * formatting ("$11,000", "185,556 km") live in lib/vehicle-format.ts.
  */
 
-export type VehicleStatus = "available" | "coming-soon";
+export type VehicleStatus = "available" | "reserved" | "sold" | "coming-soon";
 export type TitleStatus = "active" | "rebuilt" | "unconfirmed";
-export type BodyType = "SUV" | "Sedan" | "Hatchback";
-/** "To be confirmed" is used where the drivetrain has not been verified. */
-export type Drivetrain = "FWD" | "AWD" | "To be confirmed";
+export type Drivetrain = "AWD" | "FWD" | "RWD" | "4WD";
+/**
+ * "none-reported" and "reported" must only be used when the vehicle's actual
+ * CARFAX Canada report says so. "unknown" shows nothing to shoppers.
+ */
+export type AccidentHistory = "unknown" | "none-reported" | "reported";
 
 /** The disclosure shown on a vehicle's page for each title status. */
 export const TITLE_DISCLOSURES: Record<TitleStatus, string> = {
@@ -36,55 +37,98 @@ export const TITLE_DISCLOSURES: Record<TitleStatus, string> = {
     "Title status to be confirmed. Please contact us for available vehicle history and details.",
 };
 
+export interface VehiclePhotoFile {
+  url: string;
+  /** true when the photo was saved lying on its side. The website turns it upright. */
+  sideways?: boolean;
+}
+
 export interface Vehicle {
+  /** Used in the vehicle's web address: /inventory/<id>. Never change it once published. */
   id: string;
   year: number;
   make: string;
   model: string;
-  /** null when no trim has been supplied. */
   trim: string | null;
   kilometres: number;
   /** true when the odometer reading is an estimate rather than an exact figure. */
   kilometresApproximate?: boolean;
-  /** Price in Canadian dollars. Only shown to customers when priceConfirmed is true. */
-  price: number;
-  /** false = the website shows "Price to be confirmed" instead of the price. */
-  priceConfirmed: boolean;
+  /** Cash price in Canadian dollars. null = the website shows "Price to be confirmed". */
+  price: number | null;
   status: VehicleStatus;
-  bodyType: BodyType;
-  drivetrain: Drivetrain;
+  bodyType: string;
+  drivetrain: Drivetrain | null;
+  transmission: string | null;
+  fuelType: string | null;
+  exteriorColour: string | null;
+  interiorColour: string | null;
+  stockNumber: string | null;
+  /** The owner's own wording. null = a short description is built from the facts above. */
+  description: string | null;
+  /** The owner's own assessment, for example "Good". null = not shown. */
+  condition: string | null;
+  accidentHistory: AccidentHistory;
   titleStatus: TitleStatus;
   conditionNote: string;
-  /** Main photo. */
-  image: string;
-  /** All photos for the vehicle's page, main photo first. */
-  gallery: string[];
-  /**
-   * Photos that were saved lying on their side. The website turns them upright.
-   * Link previews and search results cannot, so they use the vehicle's first
-   * photo that is not in this list.
-   */
-  sidewaysPhotos?: string[];
+  /** Features and options, in the owner's own words. */
+  features: string[];
+  location: string;
+  /** true only when financing can genuinely be discussed for this vehicle. */
+  financingAvailable: boolean;
+  /** The vehicle's official CARFAX Canada report link. null = no report is offered. */
+  carfaxUrl: string | null;
+  /** Main photo first. */
+  photos: VehiclePhotoFile[];
   /** The featured vehicle is shown in the homepage hero. */
   featured?: boolean;
+  /** The day the vehicle was listed, as "YYYY-MM-DD". null = not recorded. */
+  addedOn: string | null;
 }
 
 /**
- * A vehicle as the website's pages receive it (see lib/listing.ts):
- *  - `price` is null whenever the price is not confirmed, so a provisional
- *    figure can never be shown or sent to a visitor's browser;
- *  - `photosComingSoon` is true while the main photo is still the placeholder.
+ * A vehicle as the website's pages receive it (see lib/listing.ts), with a few
+ * values worked out from the record so components do not repeat the logic.
  */
-export type ListedVehicle = Omit<Vehicle, "price"> & {
-  price: number | null;
+export type ListedVehicle = Omit<Vehicle, "photos"> & {
+  /** Main photo, or "" while there are none. */
+  image: string;
+  gallery: string[];
+  sidewaysPhotos: string[];
   photosComingSoon: boolean;
 };
 
 /** Where the owner's uploaded vehicle photos are hosted. */
 const UPLOADS = "https://customer-assets-4nw71qhi.emergentagent.net/job_emergency-garage/artifacts";
 
+const LOCATION = "Calgary, AB";
+
+/** Details that have not been supplied for any of the current vehicles. */
+const NOT_SUPPLIED = {
+  transmission: null,
+  fuelType: null,
+  exteriorColour: null,
+  interiorColour: null,
+  stockNumber: null,
+  description: null,
+  condition: null,
+  accidentHistory: "unknown",
+  features: [],
+  location: LOCATION,
+  financingAvailable: false,
+  carfaxUrl: null,
+  addedOn: null,
+} satisfies Partial<Vehicle>;
+
+const COMING_SOON = {
+  ...NOT_SUPPLIED,
+  status: "coming-soon",
+  titleStatus: "unconfirmed",
+  conditionNote: TITLE_DISCLOSURES.unconfirmed,
+} satisfies Partial<Vehicle>;
+
 export const vehicles: Vehicle[] = [
   {
+    ...COMING_SOON,
     id: "forte5-2013",
     year: 2013,
     make: "Kia",
@@ -92,16 +136,12 @@ export const vehicles: Vehicle[] = [
     trim: "EX",
     kilometres: 240519,
     price: 3500,
-    priceConfirmed: true,
-    status: "coming-soon",
     bodyType: "Hatchback",
     drivetrain: "FWD",
-    titleStatus: "unconfirmed",
-    conditionNote: TITLE_DISCLOSURES.unconfirmed,
-    image: "/inventory/forte5-2013.jpg",
-    gallery: ["/inventory/forte5-2013.jpg"],
+    photos: [],
   },
   {
+    ...COMING_SOON,
     id: "escape-2014",
     year: 2014,
     make: "Ford",
@@ -109,16 +149,12 @@ export const vehicles: Vehicle[] = [
     trim: "SE FWD",
     kilometres: 158146,
     price: 6000,
-    priceConfirmed: true,
-    status: "coming-soon",
     bodyType: "SUV",
     drivetrain: "FWD",
-    titleStatus: "unconfirmed",
-    conditionNote: TITLE_DISCLOSURES.unconfirmed,
-    image: "/inventory/escape-2014.jpg",
-    gallery: ["/inventory/escape-2014.jpg"],
+    photos: [],
   },
   {
+    ...COMING_SOON,
     id: "qx60-2016",
     year: 2016,
     make: "Infiniti",
@@ -126,16 +162,12 @@ export const vehicles: Vehicle[] = [
     trim: "AWD",
     kilometres: 157325,
     price: 11000,
-    priceConfirmed: true,
-    status: "coming-soon",
     bodyType: "SUV",
     drivetrain: "AWD",
-    titleStatus: "unconfirmed",
-    conditionNote: TITLE_DISCLOSURES.unconfirmed,
-    image: "/inventory/qx60-2016.jpg",
-    gallery: ["/inventory/qx60-2016.jpg"],
+    photos: [],
   },
   {
+    ...COMING_SOON,
     id: "compass-2018",
     year: 2018,
     make: "Jeep",
@@ -143,16 +175,12 @@ export const vehicles: Vehicle[] = [
     trim: "Limited",
     kilometres: 276800,
     price: 7000,
-    priceConfirmed: true,
-    status: "coming-soon",
     bodyType: "SUV",
-    drivetrain: "To be confirmed",
-    titleStatus: "unconfirmed",
-    conditionNote: TITLE_DISCLOSURES.unconfirmed,
-    image: "/inventory/compass-2018.jpg",
-    gallery: ["/inventory/compass-2018.jpg"],
+    drivetrain: null,
+    photos: [],
   },
   {
+    ...COMING_SOON,
     id: "elantra-2017",
     year: 2017,
     make: "Hyundai",
@@ -161,16 +189,12 @@ export const vehicles: Vehicle[] = [
     kilometres: 120000,
     kilometresApproximate: true,
     price: 7000,
-    priceConfirmed: true,
-    status: "coming-soon",
     bodyType: "Sedan",
     drivetrain: "FWD",
-    titleStatus: "unconfirmed",
-    conditionNote: TITLE_DISCLOSURES.unconfirmed,
-    image: "/inventory/elantra-2017.jpg",
-    gallery: ["/inventory/elantra-2017.jpg"],
+    photos: [],
   },
   {
+    ...COMING_SOON,
     id: "edge-2015",
     year: 2015,
     make: "Ford",
@@ -178,16 +202,17 @@ export const vehicles: Vehicle[] = [
     trim: "SEL",
     kilometres: 257088,
     price: 7500,
-    priceConfirmed: true,
-    status: "coming-soon",
     bodyType: "SUV",
-    drivetrain: "To be confirmed",
-    titleStatus: "unconfirmed",
-    conditionNote: TITLE_DISCLOSURES.unconfirmed,
-    image: "/inventory/edge-2015.jpg",
-    gallery: ["/inventory/edge-2015.jpg"],
+    drivetrain: null,
+    // The owner's own photos: front three-quarter (main), front close-up, and rear.
+    photos: [
+      { url: `${UPLOADS}/e6cc75ca584576c8_IMG_9846.webp` },
+      { url: `${UPLOADS}/42c2816771ccd8dc_IMG_9850.webp` },
+      { url: `${UPLOADS}/4c7983c5075fffd8_IMG_9847.webp` },
+    ],
   },
   {
+    ...NOT_SUPPLIED,
     id: "rdx-2016",
     year: 2016,
     make: "Acura",
@@ -195,7 +220,6 @@ export const vehicles: Vehicle[] = [
     trim: "Elite",
     kilometres: 185556,
     price: 11000,
-    priceConfirmed: true,
     status: "available",
     bodyType: "SUV",
     drivetrain: "AWD",
@@ -203,20 +227,16 @@ export const vehicles: Vehicle[] = [
     conditionNote: TITLE_DISCLOSURES.active,
     // The owner's own photos: side with the doors open (main), rear
     // three-quarter, front seats, and steering wheel and dashboard.
-    image: `${UPLOADS}/69f6b2f2bbc000c2_IMG_3983%202.webp`,
-    gallery: [
-      `${UPLOADS}/69f6b2f2bbc000c2_IMG_3983%202.webp`,
-      `${UPLOADS}/64ecc7620faa3b44_IMG_3979.webp`,
-      `${UPLOADS}/5fdf5f8319c6b83f_IMG_3973.webp`,
-      `${UPLOADS}/ce458735af408b86_IMG_3972.webp`,
-    ],
-    sidewaysPhotos: [
-      `${UPLOADS}/69f6b2f2bbc000c2_IMG_3983%202.webp`,
-      `${UPLOADS}/ce458735af408b86_IMG_3972.webp`,
+    photos: [
+      { url: `${UPLOADS}/69f6b2f2bbc000c2_IMG_3983%202.webp`, sideways: true },
+      { url: `${UPLOADS}/64ecc7620faa3b44_IMG_3979.webp` },
+      { url: `${UPLOADS}/5fdf5f8319c6b83f_IMG_3973.webp` },
+      { url: `${UPLOADS}/ce458735af408b86_IMG_3972.webp`, sideways: true },
     ],
     featured: true,
   },
   {
+    ...COMING_SOON,
     id: "b250-2013",
     year: 2013,
     make: "Mercedes-Benz",
@@ -224,31 +244,8 @@ export const vehicles: Vehicle[] = [
     trim: null,
     kilometres: 157382,
     price: 7800,
-    priceConfirmed: true,
-    status: "coming-soon",
     bodyType: "Hatchback",
     drivetrain: "FWD",
-    titleStatus: "unconfirmed",
-    conditionNote: TITLE_DISCLOSURES.unconfirmed,
-    image: "/inventory/b250-2013.jpg",
-    gallery: ["/inventory/b250-2013.jpg"],
+    photos: [],
   },
 ];
-
-/* ─────────────────────────────── Lookups ──────────────────────────────── */
-
-/** The vehicle shown in the homepage hero. */
-export function getFeaturedVehicle(): Vehicle {
-  return (
-    vehicles.find((vehicle) => vehicle.featured) ??
-    vehicles.find((vehicle) => vehicle.status === "available") ??
-    vehicles[0]
-  );
-}
-
-/** Available vehicles first, then Coming Soon, keeping the order above. */
-export function displayOrder<T extends { status: VehicleStatus }>(list: T[]): T[] {
-  return [...list].sort(
-    (a, b) => Number(b.status === "available") - Number(a.status === "available"),
-  );
-}

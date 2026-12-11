@@ -75,9 +75,9 @@ const steps = [
   },
 ];
 
-export default function HomePage() {
-  const inventory = listedInventory();
-  const featured = featuredVehicle();
+export default async function HomePage() {
+  const inventory = await listedInventory();
+  const featured = await featuredVehicle();
   const showcase = inventory.slice(0, 6);
   const makes = Array.from(new Set(inventory.map((vehicle) => vehicle.make))).sort();
 
@@ -112,47 +112,49 @@ export default function HomePage() {
             </ul>
           </div>
 
-          <article
-            className="relative overflow-hidden rounded-card bg-ink-800 ring-1 ring-white/10"
-            data-testid="featured-vehicle"
-          >
-            <div className="relative aspect-[4/3]">
-              <VehiclePhoto vehicle={featured} priority onDark sizes="(min-width: 1024px) 640px, 100vw" />
-              <div className="absolute left-4 top-4">
-                <StatusBadge status={featured.status} />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 p-5 sm:p-6">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50">Featured vehicle</p>
-                <h2
-                  className="mt-1.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl"
-                  data-testid="featured-title"
-                >
-                  {vehicleTitle(featured)}
-                </h2>
-                <p className="mt-1 text-sm text-white/60" data-testid="featured-km">
-                  {kilometresLabel(featured)}
-                </p>
-              </div>
-              <div className="flex items-center gap-5">
-                <div data-testid="featured-price">
-                  <p className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-                    {priceLabel(featured)}
-                  </p>
-                  {featured.price !== null && <p className="text-xs text-white/50">CAD</p>}
+          {featured && (
+            <article
+              className="relative overflow-hidden rounded-card bg-ink-800 ring-1 ring-white/10"
+              data-testid="featured-vehicle"
+            >
+              <div className="relative aspect-[4/3]">
+                <VehiclePhoto vehicle={featured} priority onDark sizes="(min-width: 1024px) 640px, 100vw" />
+                <div className="absolute left-4 top-4">
+                  <StatusBadge status={featured.status} />
                 </div>
-                <Link
-                  href={`/inventory/${featured.id}`}
-                  aria-label={`View details: ${vehicleTitle(featured)}`}
-                  className="btn-light after:absolute after:inset-0 after:content-['']"
-                  data-testid="featured-link"
-                >
-                  View Details
-                </Link>
               </div>
-            </div>
-          </article>
+              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 p-5 sm:p-6">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50">Featured vehicle</p>
+                  <h2
+                    className="mt-1.5 font-display text-xl font-extrabold tracking-tight sm:text-2xl"
+                    data-testid="featured-title"
+                  >
+                    {vehicleTitle(featured)}
+                  </h2>
+                  <p className="mt-1 text-sm text-white/60" data-testid="featured-km">
+                    {kilometresLabel(featured)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-5">
+                  <div data-testid="featured-price">
+                    <p className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                      {priceLabel(featured)}
+                    </p>
+                    {featured.price !== null && <p className="text-xs text-white/50">CAD</p>}
+                  </div>
+                  <Link
+                    href={`/inventory/${featured.id}`}
+                    aria-label={`View details: ${vehicleTitle(featured)}`}
+                    className="btn-light after:absolute after:inset-0 after:content-['']"
+                    data-testid="featured-link"
+                  >
+                    View Details
+                  </Link>
+                </div>
+              </div>
+            </article>
+          )}
         </div>
       </section>
 

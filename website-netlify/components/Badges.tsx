@@ -1,21 +1,23 @@
 import type { VehicleStatus } from "@/lib/inventory";
 import { STATUS_LABELS } from "@/lib/vehicle-format";
 
-/** Availability label: charcoal for Available, white for Coming Soon, each with a small coloured dot. */
+const STYLES: Record<VehicleStatus, { badge: string; dot: string }> = {
+  available: { badge: "bg-ink text-white", dot: "bg-emerald-400" },
+  reserved: { badge: "bg-white text-ink ring-1 ring-line", dot: "bg-brand" },
+  "coming-soon": { badge: "bg-white text-ink ring-1 ring-line", dot: "bg-amber-500" },
+  sold: { badge: "bg-white text-muted ring-1 ring-line", dot: "bg-muted" },
+};
+
+/** Availability label with a small coloured dot. Only Available is filled charcoal. */
 export function StatusBadge({ status }: { status: VehicleStatus }) {
-  const available = status === "available";
+  const style = STYLES[status];
   return (
     <span
       data-testid="status-badge"
       data-status={status}
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${
-        available ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line"
-      }`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${style.badge}`}
     >
-      <span
-        aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full ${available ? "bg-emerald-400" : "bg-amber-500"}`}
-      />
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
       {STATUS_LABELS[status]}
     </span>
   );

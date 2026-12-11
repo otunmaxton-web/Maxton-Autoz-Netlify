@@ -10,7 +10,7 @@ import { listedInventory } from "@/lib/listing";
 export const metadata: Metadata = {
   title: "Used Car Inventory in Calgary, AB",
   description:
-    "Browse affordable used cars, SUVs and hatchbacks from Maxton Autoz and Services Inc. in Calgary, Alberta. Filter by make, price, body type and kilometres. All prices in Canadian dollars.",
+    "Browse affordable used cars, SUVs and hatchbacks from Maxton Autoz and Services Inc. in Calgary, Alberta. Search by make, model, year, price, body style and kilometres. All prices in Canadian dollars.",
   alternates: { canonical: "/inventory" },
 };
 
@@ -29,15 +29,15 @@ function InventoryList({ inventory }: { inventory: ListedVehicle[] }) {
   );
 }
 
-export default function InventoryPage() {
-  const inventory = listedInventory();
+export default async function InventoryPage() {
+  const inventory = await listedInventory();
 
   return (
     <>
       <PageHeader
         eyebrow="Inventory"
         title="Used vehicles in Calgary"
-        lead="Every listing shows its status. Vehicles marked Available can be viewed and bought now. Vehicles marked Coming Soon are not available for sale yet. All prices are in Canadian dollars."
+        lead="Search and filter every vehicle we have listed. Each listing shows its status: Available vehicles can be viewed and bought now, and Coming Soon vehicles are not for sale yet. All prices are in Canadian dollars."
       />
       <Suspense fallback={<InventoryList inventory={inventory} />}>
         <InventoryBrowser vehicles={inventory} />

@@ -8,7 +8,9 @@ import VehiclePhoto from "./VehiclePhoto";
 import { MAX_COMPARE, cleanCompareIds, compareHref } from "@/lib/compare";
 import type { ListedVehicle } from "@/lib/inventory";
 import {
+  STATUS_LABELS,
   TITLE_STATUS_LABELS,
+  askingPrice,
   drivetrainLabel,
   formatCad,
   kilometresLabel,
@@ -17,11 +19,14 @@ import {
   vehicleTitle,
 } from "@/lib/vehicle-format";
 
-/** Every row shows a fact taken straight from the vehicle's record in lib/inventory.ts. */
+/** Every row shows a fact taken straight from the vehicle's record. */
 const ROWS: { label: string; value: (vehicle: ListedVehicle) => string; strong?: boolean }[] = [
   {
     label: "Price",
-    value: (vehicle) => (vehicle.price === null ? priceLabel(vehicle) : `${formatCad(vehicle.price)} CAD`),
+    value: (vehicle) => {
+      const price = askingPrice(vehicle);
+      return price === null ? priceLabel(vehicle) : `${formatCad(price)} CAD`;
+    },
     strong: true,
   },
   { label: "Kilometres", value: kilometresLabel },
@@ -31,7 +36,8 @@ const ROWS: { label: string; value: (vehicle: ListedVehicle) => string; strong?:
   { label: "Title status", value: (vehicle) => TITLE_STATUS_LABELS[vehicle.titleStatus] },
   {
     label: "Availability",
-    value: (vehicle) => (vehicle.status === "available" ? "Available now" : "Coming soon. Not for sale yet."),
+    value: (vehicle) =>
+      vehicle.status === "coming-soon" ? "Coming soon. Not for sale yet." : STATUS_LABELS[vehicle.status],
   },
 ];
 

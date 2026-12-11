@@ -12,6 +12,7 @@ import { vehicleTitle } from "@/lib/vehicle-format";
  */
 export default function VehiclePhoto({
   vehicle,
+  src = vehicle.image,
   sizes,
   priority = false,
   compact = false,
@@ -19,6 +20,8 @@ export default function VehiclePhoto({
   className = "",
 }: {
   vehicle: ListedVehicle;
+  /** Which of the vehicle's photos to show. The main photo unless given. */
+  src?: string;
   sizes: string;
   priority?: boolean;
   /** For small frames: shows the caption only. */
@@ -57,7 +60,7 @@ export default function VehiclePhoto({
 
   const photo = (
     <Image
-      src={vehicle.image}
+      src={src}
       alt={vehicleTitle(vehicle)}
       fill
       priority={priority}
@@ -67,7 +70,7 @@ export default function VehiclePhoto({
   );
 
   // A photo that was saved lying on its side is turned upright (see .photo-turned in globals.css).
-  if (vehicle.sidewaysPhotos?.includes(vehicle.image)) {
+  if (vehicle.sidewaysPhotos.includes(src)) {
     return (
       <span className="photo-frame absolute inset-0">
         <span className="photo-turned">{photo}</span>

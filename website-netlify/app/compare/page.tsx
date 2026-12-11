@@ -14,7 +14,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function ComparePage() {
+export default async function ComparePage() {
+  const inventory = await listedInventory();
+
   return (
     <>
       <PageHeader
@@ -29,7 +31,7 @@ export default function ComparePage() {
           </div>
         }
       >
-        <CompareView vehicles={listedInventory()} />
+        <CompareView vehicles={inventory} />
       </Suspense>
       <CtaBand
         title="Have a question about one of these?"

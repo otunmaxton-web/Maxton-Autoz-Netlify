@@ -1,60 +1,39 @@
 /**
- * Prepares vehicles from lib/inventory.ts for display. This runs only while
- * the site is being built, never in the visitor's browser.
- *
- * Two things happen here:
- *
- * 1. A price that is not confirmed is withheld. The page receives `null`
- *    instead of the provisional figure, so it cannot be displayed and is not
- *    sent to the browser at all.
- *
- * 2. Placeholder photos are detected. The eight starter images in
- *    /public/inventory/ carry a hidden tag. While a vehicle's main photo still
- *    has that tag, the site shows a "Photos Coming Soon" label on it.
- *    Overwriting the file with a real photo removes the tag, so the label goes
- *    away on the next deploy without any code change.
+ * Prepares vehicles from lib/inventory.ts for display. Every page gets its
+ * vehicles from the three functions at the bottom of this file, so the place
+ * the inventory is stored can change without touching any page.
  */
-import fs from "node:fs";
-import path from "node:path";
-import { displayOrder, getFeaturedVehicle, vehicles, type ListedVehicle, type Vehicle } from "./inventory";
+import { validCarfaxUrl } from "./carfax";
+import { vehicles, type ListedVehicle, type Vehicle, type VehicleStatus } from "./inventory";
 
-const PLACEHOLDER_TAG = "maxton-autoz-placeholder";
+/** Available first, then Reserved, Coming Soon, and Sold last. */
+const STATUS_ORDER: Record<VehicleStatus, number> = { available: 0, reserved: 1, "coming-soon": 2, sold: 3 };
 
-function isPlaceholder(publicPath: string): boolean {
-  // A photo given as a full web address is one of the owner's uploaded photos.
-  if (/^https?:\/\//.test(publicPath)) return false;
-  try {
-    const file = path.join(process.cwd(), "public", publicPath);
-    const handle = fs.openSync(file, "r");
-    const head = Buffer.alloc(2048);
-    fs.readSync(handle, head, 0, head.length, 0);
-    fs.closeSync(handle);
-    return head.includes(PLACEHOLDER_TAG);
-  } catch {
-    // A missing photo is treated the same way as a placeholder.
-    return true;
-  }
-}
-
-function toListed(vehicle: Vehicle): ListedVehicle {
+function toListed({ photos, ...vehicle }: Vehicle): ListedVehicle {
   return {
     ...vehicle,
-    price: vehicle.priceConfirmed ? vehicle.price : null,
-    photosComingSoon: isPlaceholder(vehicle.image),
+    // A link that is not an official CARFAX Canada address is never passed on.
+    carfaxUrl: validCarfaxUrl(vehicle.carfaxUrl),
+    image: photos[0]?.url ?? "",
+    gallery: photos.map((photo) => photo.url),
+    sidewaysPhotos: photos.filter((photo) => photo.sideways).map((photo) => photo.url),
+    photosComingSoon: photos.length === 0,
   };
 }
 
-/** Every vehicle, Available first. */
-export function listedInventory(): ListedVehicle[] {
-  return displayOrder(vehicles).map(toListed);
+/** Every vehicle in display order. */
+export async function listedInventory(): Promise<ListedVehicle[]> {
+  return vehicles
+    .map(toListed)
+    .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
 }
 
-export function listedVehicle(id: string): ListedVehicle | undefined {
-  const vehicle = vehicles.find((item) => item.id === id);
-  return vehicle ? toListed(vehicle) : undefined;
+export async function listedVehicle(id: string): Promise<ListedVehicle | undefined> {
+  return (await listedInventory()).find((vehicle) => vehicle.id === id);
 }
 
-/** The vehicle shown in the homepage hero. */
-export function featuredVehicle(): ListedVehicle {
-  return toListed(getFeaturedVehicle());
+/** The vehicle shown in the homepage hero: the featured one, else the first one still for sale. */
+export async function featuredVehicle(): Promise<ListedVehicle | undefined> {
+  const forSale = (await listedInventory()).filter((vehicle) => vehicle.status !== "sold");
+  return forSale.find((vehicle) => vehicle.featured) ?? forSale[0];
 }

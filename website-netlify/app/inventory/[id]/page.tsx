@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronRight, Info, Mail, MessageCircle, Phone, Scale } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, ChevronRight, ExternalLink, Info, Mail, MessageCircle, Phone, Scale } from "lucide-react";
 import { StatusBadge } from "@/components/Badges";
+import EnquiryForm from "@/components/EnquiryForm";
 import JsonLd from "@/components/JsonLd";
 import PaymentEstimator from "@/components/PaymentEstimator";
 import ShareButtons from "@/components/ShareButtons";
@@ -12,27 +13,30 @@ import VehiclePhoto from "@/components/VehiclePhoto";
 import { business, contactLinks } from "@/lib/business";
 import { compareHref } from "@/lib/compare";
 import { vehicleEmailHref, vehicleUrl, vehicleWhatsappHref } from "@/lib/enquiry";
-import { vehicles, type ListedVehicle } from "@/lib/inventory";
+import type { ListedVehicle } from "@/lib/inventory";
 import { listedInventory, listedVehicle } from "@/lib/listing";
 import {
   STATUS_LABELS,
   TITLE_STATUS_LABELS,
+  accidentLabel,
+  askingPrice,
   drivetrainLabel,
   formatCad,
   kilometresLabel,
   priceLabel,
   vehicleDescription,
   vehicleName,
+  vehicleOptions,
   vehicleTitle,
 } from "@/lib/vehicle-format";
 
 type Props = { params: { id: string } };
 
-// Only the vehicles in lib/inventory.ts have pages. Any other address is a 404.
+// Only listed vehicles have pages. Any other address is a 404.
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return vehicles.map((vehicle) => ({ id: vehicle.id }));
+export async function generateStaticParams() {
+  return (await listedInventory()).map((vehicle) => ({ id: vehicle.id }));
 }
 
 /**
@@ -40,19 +44,29 @@ export function generateStaticParams() {
  * exactly as it was saved: the vehicle's first photo that is the right way up.
  */
 function previewPhoto(vehicle: ListedVehicle): string {
-  return vehicle.gallery.find((src) => !vehicle.sidewaysPhotos?.includes(src)) ?? vehicle.image;
+  return vehicle.gallery.find((src) => !vehicle.sidewaysPhotos.includes(src)) ?? vehicle.image;
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const vehicle = listedVehicle(params.id);
+/** One line on where the vehicle stands, used in search results and link previews. */
+const STATUS_SENTENCES: Record<ListedVehicle["status"], string> = {
+  available: "available now from Maxton Autoz and Services Inc. in Calgary, AB.",
+  reserved: "currently reserved at Maxton Autoz and Services Inc. in Calgary, AB.",
+  "coming-soon":
+    "coming soon to Maxton Autoz and Services Inc. in Calgary, AB. Not yet available for sale. Contact us about expected availability.",
+  sold: "sold by Maxton Autoz and Services Inc. in Calgary, AB. Contact us about similar vehicles.",
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const vehicle = await listedVehicle(params.id);
   if (!vehicle) return {};
 
   const title = vehicleTitle(vehicle);
-  const available = vehicle.status === "available";
-  const price = vehicle.price === null ? "" : ` Asking price ${formatCad(vehicle.price)} CAD.`;
-  const description = available
-    ? `${title} with ${kilometresLabel(vehicle)}, available now from Maxton Autoz and Services Inc. in Calgary, AB.${price} Contact us directly with your questions.`
-    : `${title} with ${kilometresLabel(vehicle)}, coming soon to Maxton Autoz and Services Inc. in Calgary, AB. Not yet available for sale. Contact us about expected availability.`;
+  const asking = askingPrice(vehicle);
+  const price =
+    asking !== null && vehicle.status !== "coming-soon"
+      ? ` Asking price ${formatCad(asking)} CAD. Contact us directly with your questions.`
+      : "";
+  const description = `${title} with ${kilometresLabel(vehicle)}, ${STATUS_SENTENCES[vehicle.status]}${price}`;
   const pageTitle = `${title} (${STATUS_LABELS[vehicle.status]})`;
   const path = `/inventory/${vehicle.id}`;
   // Link previews show the logo until the placeholder is replaced by a real photo.
@@ -82,29 +96,49 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function VehiclePage({ params }: Props) {
-  const vehicle = listedVehicle(params.id);
+export default async function VehiclePage({ params }: Props) {
+  const vehicle = await listedVehicle(params.id);
   if (!vehicle) notFound();
 
+  const inventory = await listedInventory();
   const title = vehicleTitle(vehicle);
   const available = vehicle.status === "available";
-  const images = Array.from(new Set([vehicle.image, ...vehicle.gallery]));
-  const others = listedInventory()
-    .filter((item) => item.id !== vehicle.id)
-    .slice(0, 3);
+  const sold = vehicle.status === "sold";
+  const asking = askingPrice(vehicle);
+  const accident = accidentLabel(vehicle);
+  const images = vehicle.gallery;
+  const others = inventory.filter((item) => item.id !== vehicle.id && item.status !== "sold").slice(0, 3);
 
+  // Only details that have been supplied are listed. Nothing is filled in with a guess.
   const details = [
     { label: "Year", value: String(vehicle.year) },
     { label: "Make", value: vehicle.make },
     { label: "Model", value: vehicle.model },
-    { label: "Trim", value: vehicle.trim ?? "Not specified" },
+    { label: "Trim", value: vehicle.trim },
     { label: "Kilometres", value: kilometresLabel(vehicle) },
-    { label: "Body type", value: vehicle.bodyType },
+    { label: "Body style", value: vehicle.bodyType },
     { label: "Drivetrain", value: drivetrainLabel(vehicle) },
+    { label: "Transmission", value: vehicle.transmission },
+    { label: "Fuel type", value: vehicle.fuelType },
+    { label: "Exterior colour", value: vehicle.exteriorColour },
+    { label: "Interior colour", value: vehicle.interiorColour },
+    { label: "Stock number", value: vehicle.stockNumber },
+    { label: "Location", value: vehicle.location },
     { label: "Title status", value: TITLE_STATUS_LABELS[vehicle.titleStatus] },
     { label: "Availability", value: STATUS_LABELS[vehicle.status] },
-    { label: "Price", value: vehicle.price === null ? priceLabel(vehicle) : `${formatCad(vehicle.price)} CAD` },
-  ];
+    { label: "Price", value: asking === null ? priceLabel(vehicle) : `${formatCad(asking)} CAD` },
+  ].filter((item): item is { label: string; value: string } => Boolean(item.value));
+
+  const callLabel = { available: "Call About This Car", reserved: "Call About This Car", "coming-soon": "Call About Expected Availability", sold: "Call About Similar Vehicles" }[vehicle.status];
+  const emailLabel = { available: "Email About This Car", reserved: "Email About This Car", "coming-soon": "Email About Expected Availability", sold: "Email About Similar Vehicles" }[vehicle.status];
+  const whatsappLabel = { available: "Ask on WhatsApp", reserved: "Ask on WhatsApp", "coming-soon": "Ask on WhatsApp About Availability", sold: "Ask on WhatsApp" }[vehicle.status];
+  const statusNote = {
+    available: null,
+    reserved: "This vehicle is currently reserved. You are welcome to ask whether it may become available again.",
+    "coming-soon":
+      "This vehicle is coming soon and is not available for sale yet. You are welcome to ask us about expected availability.",
+    sold: "This vehicle has been sold. Contact us and we can tell you about similar vehicles.",
+  }[vehicle.status];
 
   // Structured data sticks to confirmed facts: no price unless it is final and
   // the vehicle is actually available, and no placeholder image.
@@ -127,10 +161,14 @@ export default function VehiclePage({ params }: Props) {
     };
   }
   if (!vehicle.photosComingSoon) structuredData.image = new URL(previewPhoto(vehicle), business.url).toString();
-  if (available && vehicle.price !== null) {
+  if (vehicle.exteriorColour) structuredData.color = vehicle.exteriorColour;
+  if (vehicle.fuelType) structuredData.fuelType = vehicle.fuelType;
+  if (vehicle.transmission) structuredData.vehicleTransmission = vehicle.transmission;
+  if (vehicle.stockNumber) structuredData.sku = vehicle.stockNumber;
+  if (available && asking !== null) {
     structuredData.offers = {
       "@type": "Offer",
-      price: vehicle.price,
+      price: asking,
       priceCurrency: "CAD",
       availability: "https://schema.org/InStock",
       url: vehicleUrl(vehicle),
@@ -203,15 +241,20 @@ export default function VehiclePage({ params }: Props) {
               </h1>
               <p className="mt-2 text-base text-muted" data-testid="vehicle-summary">
                 {kilometresLabel(vehicle)} · {vehicle.bodyType}
-                {vehicle.drivetrain !== "To be confirmed" && ` · ${vehicle.drivetrain}`}
+                {vehicle.drivetrain && ` · ${vehicle.drivetrain}`}
               </p>
+              {vehicle.stockNumber && (
+                <p className="mt-1 text-sm text-muted" data-testid="vehicle-stock">
+                  Stock #{vehicle.stockNumber}
+                </p>
+              )}
 
               <div className="mt-6 border-y border-line py-5" data-testid="vehicle-price">
-                {vehicle.price !== null ? (
+                {asking !== null ? (
                   <>
                     <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Asking price</p>
                     <p className="mt-1 font-display text-4xl font-extrabold tracking-[-0.02em] text-ink">
-                      {formatCad(vehicle.price)} <span className="text-base font-semibold text-muted">CAD</span>
+                      {formatCad(asking)} <span className="text-base font-semibold text-muted">CAD</span>
                     </p>
                   </>
                 ) : (
@@ -219,35 +262,53 @@ export default function VehiclePage({ params }: Props) {
                     <p className="font-display text-2xl font-extrabold tracking-tight text-ink">
                       {priceLabel(vehicle)}
                     </p>
-                    <p className="mt-1 text-sm text-muted">
-                      Contact us and we will let you know once the price is set.
-                    </p>
+                    {!sold && (
+                      <p className="mt-1 text-sm text-muted">
+                        Contact us and we will let you know once the price is set.
+                      </p>
+                    )}
                   </>
                 )}
               </div>
 
-              {!available && (
+              {statusNote && (
                 <div
                   className="mt-5 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4"
                   role="note"
-                  data-testid="coming-soon-note"
+                  data-testid={vehicle.status === "coming-soon" ? "coming-soon-note" : "status-note"}
                 >
                   <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-700" />
-                  <p className="text-sm leading-relaxed text-ink">
-                    This vehicle is coming soon and is not available for sale yet. You are welcome to ask us about
-                    expected availability.
-                  </p>
+                  <p className="text-sm leading-relaxed text-ink">{statusNote}</p>
                 </div>
               )}
 
               <div className="mt-6 grid gap-3">
                 <a href={contactLinks.phone} className="btn-primary" data-testid="vehicle-call">
                   <Phone size={16} aria-hidden="true" />
-                  {available ? "Call About This Car" : "Call About Expected Availability"}
+                  {callLabel}
                 </a>
+                {!sold && (
+                  <a href="#enquire" className="btn-dark" data-testid="vehicle-schedule">
+                    <CalendarDays size={16} aria-hidden="true" />
+                    Request Info or Schedule a Viewing
+                  </a>
+                )}
+                {vehicle.carfaxUrl && (
+                  <a
+                    href={vehicle.carfaxUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary"
+                    data-testid="vehicle-carfax"
+                  >
+                    <ExternalLink size={16} aria-hidden="true" />
+                    View CARFAX Report
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                )}
                 <a href={vehicleEmailHref(vehicle)} className="btn-secondary" data-testid="vehicle-email">
                   <Mail size={16} aria-hidden="true" />
-                  {available ? "Email About This Car" : "Email About Expected Availability"}
+                  {emailLabel}
                 </a>
                 <a
                   href={vehicleWhatsappHref(vehicle)}
@@ -257,11 +318,17 @@ export default function VehiclePage({ params }: Props) {
                   data-testid="vehicle-whatsapp"
                 >
                   <MessageCircle size={16} aria-hidden="true" />
-                  {available ? "Ask on WhatsApp" : "Ask on WhatsApp About Availability"}
+                  {whatsappLabel}
                 </a>
               </div>
-              <p className="mt-4 text-center text-sm text-muted">
-                {business.phone} · {business.email}
+              <p className="mt-4 text-center text-sm text-muted" data-testid="vehicle-contact-line">
+                <a href={contactLinks.phone} className="font-semibold text-ink hover:text-brand-700">
+                  {business.phone}
+                </a>{" "}
+                ·{" "}
+                <a href={contactLinks.email} className="font-semibold text-ink hover:text-brand-700">
+                  {business.email}
+                </a>
               </p>
             </div>
           </div>
@@ -281,14 +348,72 @@ export default function VehiclePage({ params }: Props) {
               </dl>
             </section>
 
+            {vehicle.features.length > 0 && (
+              <section aria-labelledby="features-title">
+                <h2 id="features-title" className="font-display text-xl font-extrabold tracking-tight text-ink">
+                  Features and equipment
+                </h2>
+                <ul className="mt-4 grid gap-x-12 gap-y-2.5 sm:grid-cols-2" data-testid="vehicle-features">
+                  {vehicle.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5 text-sm text-ink">
+                      <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-brand-600" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <section aria-labelledby="condition-title">
               <h2 id="condition-title" className="font-display text-xl font-extrabold tracking-tight text-ink">
-                Title status and condition
+                Condition and history
               </h2>
+              {(vehicle.condition || accident) && (
+                <dl className="mt-2" data-testid="vehicle-history">
+                  {vehicle.condition && (
+                    <div className="flex items-baseline justify-between gap-4 border-b border-line py-3.5">
+                      <dt className="text-sm text-muted">Condition, as described by us</dt>
+                      <dd className="text-right text-sm font-semibold text-ink">{vehicle.condition}</dd>
+                    </div>
+                  )}
+                  {accident && (
+                    <div className="flex items-baseline justify-between gap-4 border-b border-line py-3.5">
+                      <dt className="text-sm text-muted">Accident history</dt>
+                      <dd className="text-right text-sm font-semibold text-ink">{accident}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
               <div className="note mt-4 p-5" data-testid="vehicle-condition">
                 <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink" />
                 <p className="text-base leading-relaxed text-ink">{vehicle.conditionNote}</p>
               </div>
+
+              {vehicle.carfaxUrl && (
+                <div
+                  className="card mt-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
+                  data-testid="carfax-section"
+                >
+                  <div>
+                    <h3 className="font-display text-base font-bold text-ink">CARFAX Canada report</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">
+                      Read this vehicle&apos;s history report on CARFAX Canada&apos;s own website. Please read the
+                      report itself rather than relying on a summary.
+                    </p>
+                  </div>
+                  <a
+                    href={vehicle.carfaxUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-dark shrink-0"
+                    data-testid="carfax-link"
+                  >
+                    <ExternalLink size={16} aria-hidden="true" />
+                    View CARFAX Report
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </div>
+              )}
             </section>
 
             <section aria-labelledby="description-title">
@@ -304,7 +429,28 @@ export default function VehiclePage({ params }: Props) {
               </div>
             </section>
 
-            <PaymentEstimator price={vehicle.price} />
+            {!sold && <PaymentEstimator price={asking} />}
+
+            {!sold && (
+              <section id="enquire" className="scroll-mt-28" aria-label="Contact us about this vehicle" data-testid="vehicle-enquiry">
+                <EnquiryForm
+                  vehicleOptions={vehicleOptions(inventory)}
+                  defaultVehicleId={vehicle.id}
+                  heading="Request information or schedule a viewing"
+                />
+                <p className="mt-4 text-sm text-muted">
+                  Prefer to talk? Call{" "}
+                  <a href={contactLinks.phone} className="link">
+                    {business.phone}
+                  </a>{" "}
+                  or email{" "}
+                  <a href={contactLinks.email} className="link">
+                    {business.email}
+                  </a>
+                  .
+                </p>
+              </section>
+            )}
 
             <ShareButtons url={vehicleUrl(vehicle)} title={`${title} at ${business.shortName}`} />
 
@@ -330,7 +476,7 @@ export default function VehiclePage({ params }: Props) {
             <p className="truncate text-xs text-muted">{vehicleName(vehicle)}</p>
             <p className="font-display text-lg font-extrabold leading-tight tracking-tight text-ink">
               {priceLabel(vehicle)}
-              {vehicle.price !== null && <span className="ml-1 text-xs font-semibold text-muted">CAD</span>}
+              {asking !== null && <span className="ml-1 text-xs font-semibold text-muted">CAD</span>}
             </p>
           </div>
           <a href={contactLinks.phone} className="btn-primary shrink-0" data-testid="vehicle-action-call">
@@ -340,20 +486,22 @@ export default function VehiclePage({ params }: Props) {
         </div>
       </div>
 
-      <section className="section border-t border-line bg-surface" aria-labelledby="others-title">
-        <div className="container-page">
-          <h2 id="others-title" className="h2">
-            Other vehicles
-          </h2>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {others.map((item) => (
-              <li key={item.id} className="flex flex-col [&>article]:flex-1">
-                <VehicleCard vehicle={item} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {others.length > 0 && (
+        <section className="section border-t border-line bg-surface" aria-labelledby="others-title">
+          <div className="container-page">
+            <h2 id="others-title" className="h2">
+              Other vehicles
+            </h2>
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((item) => (
+                <li key={item.id} className="flex flex-col [&>article]:flex-1">
+                  <VehicleCard vehicle={item} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <JsonLd data={structuredData} />
       <JsonLd data={breadcrumbData} />

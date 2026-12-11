@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
   return (
     <>
       <PageHeader
@@ -33,7 +33,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <EnquiryForm vehicleOptions={vehicleOptions(listedInventory())} />
+          <EnquiryForm vehicleOptions={vehicleOptions(await listedInventory())} />
         </div>
       </section>
     </>

@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { business } from "@/lib/business";
-import { vehicles } from "@/lib/inventory";
+import { listedInventory } from "@/lib/listing";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const vehicles = await listedInventory();
   const pages = [
     { path: "", priority: 1 },
     { path: "/inventory", priority: 0.9 },

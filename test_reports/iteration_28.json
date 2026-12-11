@@ -1,0 +1,32 @@
+{
+  "summary": "Full frontend regression on the redesigned inventory experience at http://localhost:4000 at 1440x900 and 390x844. ~95 Playwright assertions executed across /inventory list (grid, counts, category pills, keyword search incl. empty state), filter sidebar (make, model, body, trim, drivetrain, minYear, maxYear, minPrice, maxPrice, km range, status), filter combinations verified against lib/inventory.ts (Ford+<=$7000 → Escape only; SUV+AWD → RDX+QX60; 2016-2017 → RDX+QX60+Elantra; km<150,000 → Elantra; status=available → RDX), active-filter chips (add, remove-one, Clear all), URL ↔ filter two-way sync (shareable /inventory?make=Ford&maxPrice=7000 and invalid value ignored), sort select (all 5 options sort cleanly and 'Recently added first' is correctly omitted), hidden non-core filters (transmission, fuel, colours, condition, location, carfax, accident, financing, recent, features — none render), vehicle cards (RDX photo carousel 1/4→2/4 without navigating, View Details href, Contact href preselects vehicle, no vehicle-card-carfax[-badge] anywhere, photos-coming-soon on no-photo cards, 44px touch targets), compare flow (3 toggles → tray → compare-go href /compare?ids=... → compare-table renders), mobile drawer (opens, body scroll locked, 'Show N vehicles' updates, Escape closes, no horizontal overflow), vehicle page /inventory/rdx-2016 (title, $11,000 CAD, 4 gallery-thumb, 1/4 counter, tel: call link, enquiry preselected rdx-2016, all 4 request types, enquiry-status after submit, vehicle-details has no null/undefined, no CARFAX elements anywhere), coming-soon pages (/inventory/edge-2015 3-photo gallery + coming-soon-note + 'Call About Expected Availability', /inventory/compass-2018 photos-coming-soon + 'To be confirmed' drivetrain), all 8 vehicle URLs return 200, /inventory/unknown-999 returns 404, and regression on /, /about, /services, /financing, /faq, /contact, /privacy-policy, /sitemap.xml, /robots.txt all 200. No console/page errors anywhere. Every acceptance criterion verified GREEN; no functional, data, SEO or layout defects.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "InventoryBrowser.tsx keeps a single source of truth for filter state and syncs it to the URL via history.replaceState, keeping Back/share/direct-URL all consistent. buildChoices() also dynamically hides non-core filters that have fewer than 2 values, which correctly hides transmission/fuel/colour/condition/location/features for the current data set.",
+    "The 'Recently added first' sort option is correctly stripped by `SORT_OPTIONS.filter((o) => o.value !== 'newest' || vehicles.some(v => v.addedOn))` so no vehicle without addedOn can ever surface a date-based sort. Nice.",
+    "VehicleCard correctly guards CARFAX UI behind `vehicle.carfaxUrl` only (no inline accident label unless derived from accidentLabel()), so no vehicle in the current inventory shows any carfax/accident-free wording.",
+    "Vehicle detail page builds the details list with a strict .filter(Boolean) on each row's value, so empty fields can never render as 'null' or 'undefined'; confirmed on RDX and Compass.",
+    "Home-search maxPrice <select> now has new options 15000 and 20000 in addition to the earlier set (5000/7500/10000/12500). These are passed to /inventory where the free-typed filter-maxPrice accepts them correctly, so the review's older 'values: ''/5000/7500/10000/12500' expectation is a doc lag, not a bug.",
+    "/admin correctly returns 404 as scoped (admin dashboard is explicitly out of scope — not reported as a defect)."
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "N/A (frontend-only scope)",
+    "frontend": "100%"
+  },
+  "seed_data_creation": "None. No data created or mutated; mailto behaviour verified via post-submit enquiry-status text (the form opens the user's email app and does not call any API).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Useful selector/data gotchas for next time: (1) KILOMETRE_RANGES values are 'under-150000' | '150000-200000' | '200000-250000' | 'over-250000' (not 'under-150k'); use these exact strings with page.select_option on [data-testid='filter-km']. (2) Expected category pill counts for current inventory: All 8 / Hatchback 2 / Sedan 1 / SUV 5. (3) compare-go is a <Link> — in Playwright, click it with force=True or use expect_navigation; clicking without force can be flaky because the tray sometimes shifts under the pointer. (4) The enquiry form sets window.location.href = 'mailto:...' which Playwright cannot capture via route() (non-HTTP) or override via Object.defineProperty(window,'location',...) (throws 'Cannot redefine property'). The reliable proof is [data-testid='enquiry-status'] becoming 'Your email app should now be open…' after click. (5) Sort options are: 'Available first' | 'Price: lowest first' | 'Price: highest first' | 'Kilometres: lowest first' | 'Year: newest first'. 'Recently added first' is intentionally absent. (6) Home maxPrice select now includes values up to 20000. (7) Vehicle-price text at 1440px reads 'Asking price$11,000 CAD' (no space between 'price' and the value because the label is a stacked block)."
+}
